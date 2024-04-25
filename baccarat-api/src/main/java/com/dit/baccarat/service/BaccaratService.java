@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class BaccaratService {
@@ -17,7 +18,7 @@ public class BaccaratService {
         List<Card> deck = initializeDeck(numberOfDecks);
         List<GameResult> results = new ArrayList<>();
 
-        while (deck.size() >= 4) { // Ensure there are enough cards for one more round
+        while (deck.size() >= 8) { // Ensure there are enough cards for one more round
             List<Card> playerHand = dealHand(deck, 2);
             List<Card> bankerHand = dealHand(deck, 2);
 
@@ -95,7 +96,23 @@ public class BaccaratService {
         }
 
         Collections.shuffle(deck);
+        burnCards(deck);
         return deck;
+    }
+
+    /**
+     * In Baccarat, after the cards are shuffled, the top three to six cards are typically discarded in a process known as "burning."
+     */
+    private void burnCards(List<Card> deck) {
+        Random random = new Random();
+        int cardsToBurn = random.nextInt(4) + 3; // Generates a random number between 3 and 6
+        System.out.println("Burning " + cardsToBurn + " cards.");
+
+        for (int i = 0; i < cardsToBurn; i++) {
+            if (!deck.isEmpty()) {
+                deck.remove(0); // Removes the top card from the deck
+            }
+        }
     }
 
     private List<Card> dealHand(List<Card> deck, int numCards) {
