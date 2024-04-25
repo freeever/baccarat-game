@@ -1,0 +1,8 @@
+/* In styles.css or app.component.css */
+.body-content {
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  min-height: 100%;
+}

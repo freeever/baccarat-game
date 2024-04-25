@@ -1,0 +1,20 @@
+<mat-toolbar color="primary" class="mat-elevation-z3">
+  <div class="nav-content">
+    <img src="/assets/images/poker-chip.png" alt="Chip Icon" class="chip-icon">
+    <span class="title">Baccarat Game</span>
+  </div>
+  <span class="spacer"></span>
+  <div class="nav-links">
+    <button mat-button>Home</button>
+    <button mat-button>Baccarat</button>
+    <button mat-button>Login</button>
+  </div>
+  <button mat-icon-button [matMenuTriggerFor]="menu" class="menu-btn">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu">
+    <button mat-menu-item>Home</button>
+    <button mat-menu-item>Baccarat</button>
+    <button mat-menu-item>Login</button>
+  </mat-menu>
+</mat-toolbar>

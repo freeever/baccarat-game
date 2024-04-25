@@ -1,0 +1,41 @@
+.mat-toolbar {
+  background-color: black;
+  color: white;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+}
+
+.chip-icon {
+  width: 30px;
+  height: auto;
+  margin-right: 8px;
+}
+
+.title {
+  font-weight: bold;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.nav-links {
+  display: flex;
+}
+
+.menu-btn {
+  display: none;
+}
+
+/* Media Queries */
+@media (max-width: 600px) {
+  .nav-links {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-block;
+  }
+}
