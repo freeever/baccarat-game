@@ -19,23 +19,20 @@
   padding-right: 10px; /* Adds space between the text and the cell right border */
 }
 
-.banker-win {
+.win {
   background-color: rgb(205, 255, 204); /* Light green */
-}
-
-.player-win {
-  background-color: rgb(255, 255, 204); /* Light yellow */
-}
-
-.tie {
-  background-color: rgb(224, 224, 224); /* Light grey */
 }
 
 table {
   width: 100%;
 }
 
-td, th {
+th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+td {
   text-align: left;
   vertical-align: middle;
 }

@@ -16,4 +16,5 @@ public class GameResult {
     private int playerScore;
     private int bankerScore;
     private ResultEnum result;
+    private boolean isWin;
 }

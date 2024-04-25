@@ -14,7 +14,7 @@ import java.util.Random;
 @Service
 public class BaccaratService {
 
-    public List<GameResult> dealCards(int numberOfDecks) {
+    public List<GameResult> dealCards(ResultEnum betType, int numberOfDecks) {
         List<Card> deck = initializeDeck(numberOfDecks);
         List<GameResult> results = new ArrayList<>();
 
@@ -45,6 +45,7 @@ public class BaccaratService {
             result.setPlayerScore(playerScore);
             result.setBankerScore(bankerScore);
             result.setResult(determineResult(playerScore, bankerScore));
+            result.setWin(betType.equals(result.getResult()));
             results.add(result);
         }
         return results;

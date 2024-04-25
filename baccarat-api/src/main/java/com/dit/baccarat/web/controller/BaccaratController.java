@@ -1,6 +1,7 @@
 package com.dit.baccarat.web.controller;
 
 import com.dit.baccarat.dto.GameResult;
+import com.dit.baccarat.dto.ResultEnum;
 import com.dit.baccarat.service.BaccaratService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,12 +23,13 @@ public class BaccaratController {
 
     private final BaccaratService baccaratService;
 
-    @GetMapping("/deal/{numberOfDecks}")
-    public ResponseEntity<List<GameResult>> dealCards(@PathVariable(required = false) Integer numberOfDecks) {
+    @GetMapping("/deal/{betType}/{numberOfDecks}")
+    public ResponseEntity<List<GameResult>> dealCards(@PathVariable ResultEnum betType,
+                                                      @PathVariable(required = false) Integer numberOfDecks) {
         numberOfDecks = numberOfDecks == null ? 8 : numberOfDecks; // Default to 8 decks if not specified
         log.info("Dealing {} decks of cards", numberOfDecks);
 
-        List<GameResult> results = baccaratService.dealCards(numberOfDecks);
+        List<GameResult> results = baccaratService.dealCards(betType, numberOfDecks);
         return ResponseEntity.ok(results);
     }
 }

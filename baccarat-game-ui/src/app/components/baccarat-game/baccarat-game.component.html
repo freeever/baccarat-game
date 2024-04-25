@@ -1,13 +1,23 @@
-<div class="container mt-4">
-  <div class="row">
+<div class="container mt-2">
+  <div [formGroup]="baccaratForm" class="row">
     <div class="col-md-12">
-      <button class="btn btn-primary" (click)="play()">Deal Cards</button>
+      <mat-form-field appearance="fill" style="margin-right: 1rem;">
+        <mat-label>Choose bet type</mat-label>
+        <mat-select formControlName="betType" (selectionChange)="betTypeFn($event)">
+          <mat-option value="BANKER_WIN">Banker</mat-option>
+          <mat-option value="PLAYER_WIN">Player</mat-option>
+        </mat-select>
+        <mat-error *ngIf="baccaratForm.get('betType')?.touched && baccaratForm.get('betType')?.hasError('required')">
+          You must select a bet type.
+        </mat-error>
+      </mat-form-field>
+      <button mat-raised-button color="primary" (click)="play()">Play</button>
     </div>
   </div>
 
-  <div class="row mt-4">
+  <div class="row mt-2">
     <div class="col-md-12">
-      <div *ngIf="results.length > 0" class="table-responsive">
+      <div class="table-responsive">
         <table class="table table-bordered">
           <thead class="thead-dark">
             <tr>
@@ -15,11 +25,13 @@
               <th scope="col">Banker Hand</th>
               <th scope="col">Player Hand</th>
               <th scope="col">Winner</th>
+              <th scope="col">Player Bet</th>
+              <th scope="col">Chips</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let result of results; let i = index">
-              <td>{{ i + 1 }}</td>
+              <td style="text-align:center;">{{ i + 1 }}</td>
               <td>
                 <div class="hand-container">
                   <div class="cards">
@@ -36,8 +48,14 @@
                   <div class="score"><b>Score:</b> {{ result.playerScore }}</div>
                 </div>
               </td>
-              <td [ngClass]="{'banker-win': result.result === 'BANKER_WIN', 'player-win': result.result === 'PLAYER_WIN', 'tie': result.result === 'TIE'}">
+              <td>
                 {{ result.result === 'BANKER_WIN' ? 'Banker' : result.result === 'PLAYER_WIN' ? 'Player' : 'TIE' }}
+              </td>
+              <td [ngClass]="{'win': result.result === betType}">
+                {{ betType === 'BANKER_WIN' ? 'Banker' : betType === 'PLAYER_WIN' ? 'Player' : '???' }}
+              </td>
+              <td>
+                20
               </td>
             </tr>
           </tbody>
