@@ -1,4 +1,4 @@
-<div class="container mt-4">
+<div class="container mt-2">
   <div class="row">
     <div class="col-md-12">
       <button class="btn btn-primary" (click)="play()">Deal Cards</button>
@@ -11,15 +11,21 @@
         <table class="table table-bordered">
           <thead class="thead-dark">
             <tr>
-              <th scope="col">#</th>
-              <th scope="col">Banker Hand</th>
-              <th scope="col">Player Hand</th>
-              <th scope="col">Winner</th>
+              <th rowspan="2" scope="col">#</th>
+              <th rowspan="2" scope="col">Banker Hand</th>
+              <th rowspan="2" scope="col">Player Hand</th>
+              <th rowspan="2" scope="col">Winner</th>
+              <th>Banker Result</th>
+              <th>Player Result</th>
+            </tr>
+            <tr>
+              <th scope="col">$</th>
+              <th scope="col">$</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let result of results; let i = index">
-              <td>{{ i + 1 }}</td>
+              <td style="text-align: center;">{{ i + 1 }}</td>
               <td>
                 <div class="hand-container">
                   <div class="cards">
@@ -36,9 +42,11 @@
                   <div class="score"><b>Score:</b> {{ result.playerScore }}</div>
                 </div>
               </td>
-              <td [ngClass]="{'banker-win': result.result === 'BANKER_WIN', 'player-win': result.result === 'PLAYER_WIN', 'tie': result.result === 'TIE'}">
+              <td>
                 {{ result.result === 'BANKER_WIN' ? 'Banker' : result.result === 'PLAYER_WIN' ? 'Player' : 'TIE' }}
               </td>
+              <td [ngClass]="getBankerStyle(result.result)">11</td>
+              <td [ngClass]="getPlayerStyle(result.result)">22</td>
             </tr>
           </tbody>
         </table>
