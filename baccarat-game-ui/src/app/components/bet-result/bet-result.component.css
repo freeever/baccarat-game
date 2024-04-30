@@ -1,0 +1,40 @@
+/* Base styles for columns */
+.col {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: center;
+  flex: 0 0 calc(100% / 30); /* Flex basis set to occupy space for 30 columns per row */
+  max-width: calc(100% / 30);
+}
+
+/* Style for result and amount */
+.result, .amount {
+  padding: 5px;
+}
+
+/* Center aligning amounts */
+.amount {
+  text-align: center;
+}
+
+/* Horizontal line styling */
+hr {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+/* Divider between rows */
+.divider {
+  height: 20px;
+  background-color: lightgrey;
+  col-span: all; /* Span the entire width */
+}
+
+/* Different background colors based on result type */
+.banker-col {
+  background-color: #add8e6; /* Light blue */
+}
+
+.player-col {
+  background-color: #f08080; /* Light coral */
+}

@@ -1,0 +1,56 @@
+
+.hand-container {
+  display: flex;
+  align-items: center; /* Keeps items vertically aligned in the center */
+  justify-content: flex-start; /* Aligns items to the left */
+  width: 100%; /* Ensures the container takes full width of the cell */
+}
+
+.cards {
+  display: flex;
+  align-items: center; /* Keeps cards vertically centered */
+  flex-grow: 1; /* Allows the cards section to take up available space pushing score to the end */
+}
+
+.score {
+  white-space: nowrap; /* Prevents score from wrapping to the next line */
+  margin-left: auto; /* Pushes the score to the right */
+  text-align: right; /* Aligns the score text to the right */
+  padding-right: 10px; /* Adds space between the text and the cell right border */
+}
+
+.win {
+  background-color: rgb(205, 255, 204); /* Light green */
+}
+
+.loose {
+  background-color: rgb(255, 204, 204); /* Light yellow */
+}
+
+.broke-point {
+  background-color: rgb(255, 0, 0); /* Red */
+}
+
+.tie {
+  text-decoration: line-through;
+}
+
+table {
+  width: 100%;
+}
+
+th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+td {
+  text-align: left;
+  vertical-align: middle;
+}
+
+.svg {
+  width: 60px; /* Set according to your needs */
+  height: 84px; /* Set according to your needs */
+  margin-right: 8px; /* Spacing between cards */
+}

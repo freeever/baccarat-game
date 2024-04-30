@@ -1,0 +1,10 @@
+<div class="container-fluid">
+  <div *ngFor="let row of rows; let i = index" class="row mb-2">
+    <div *ngFor="let column of row" [ngClass]="{'banker-col': column.result === 'BANKER', 'player-col': column.result === 'PLAYER'}" class="col">
+      <div class="result">{{ column.winner }}</div>
+      <hr>
+      <div *ngFor="let amount of column.amounts" class="amount">{{ amount }}</div>
+    </div>
+    <div *ngIf="i < rows.length - 1" class="w-100 divider"></div>
+  </div>
+</div>

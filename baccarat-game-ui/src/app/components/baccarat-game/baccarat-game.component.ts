@@ -12,7 +12,7 @@ export class BaccaratGameComponent {
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
-  results: any[] = [];
+  gameResult: any;
 
   constructor(private baccaratService: BaccaratService) { }
 
@@ -24,35 +24,13 @@ export class BaccaratGameComponent {
     this.baccaratService.play().pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(data => {
-      this.results = data;
+        this.gameResult = data;
       })
     )
     .subscribe();
   }
 
-  getBankerStyle(result: string) {
-    switch(result) {
-      case 'BANKER_WIN':
-        return 'win';
-      case 'PLAYER_WIN':
-        return 'loose';
-      case 'TIE':
-        return 'tie';
-      default:
-        return '';
-    }
-  }
-
-  getPlayerStyle(result: string) {
-    switch(result) {
-      case 'PLAYER_WIN':
-        return 'win';
-      case 'BANKER_WIN':
-        return 'loose';
-      case 'TIE':
-        return 'tie';
-      default:
-        return '';
-    }
+  get results() {
+    return this.gameResult ? this.gameResult.betResults : [];
   }
 }

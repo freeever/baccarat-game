@@ -1,56 +1,23 @@
 <div class="container mt-2">
-  <div class="row">
+  <div class="row mb-2">
     <div class="col-md-12">
       <button class="btn btn-primary" (click)="play()">Deal Cards</button>
     </div>
   </div>
 
-  <div class="row mt-4">
-    <div class="col-md-12">
-      <div *ngIf="results.length > 0" class="table-responsive">
-        <table class="table table-bordered">
-          <thead class="thead-dark">
-            <tr>
-              <th rowspan="2" scope="col">#</th>
-              <th rowspan="2" scope="col">Banker Hand</th>
-              <th rowspan="2" scope="col">Player Hand</th>
-              <th rowspan="2" scope="col">Winner</th>
-              <th>Banker Result</th>
-              <th>Player Result</th>
-            </tr>
-            <tr>
-              <th scope="col">$</th>
-              <th scope="col">$</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let result of results; let i = index">
-              <td style="text-align: center;">{{ i + 1 }}</td>
-              <td>
-                <div class="hand-container">
-                  <div class="cards">
-                    <img *ngFor="let card of result.bankerHand" class="svg" src="/assets/images/{{card.suit}}_{{card.rank}}.svg"/>
-                  </div>
-                  <div class="score"><b>Score:</b> {{ result.bankerScore }}</div>
-                </div>
-              </td>
-              <td>
-                <div class="hand-container">
-                  <div class="cards">
-                    <img *ngFor="let card of result.playerHand" class="svg" src="/assets/images/{{card.suit}}_{{card.rank}}.svg"/>
-                  </div>
-                  <div class="score"><b>Score:</b> {{ result.playerScore }}</div>
-                </div>
-              </td>
-              <td>
-                {{ result.result === 'BANKER_WIN' ? 'Banker' : result.result === 'PLAYER_WIN' ? 'Player' : 'TIE' }}
-              </td>
-              <td [ngClass]="getBankerStyle(result.result)">11</td>
-              <td [ngClass]="getPlayerStyle(result.result)">22</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+
+    <mat-tab label="Cards">
+      <app-card-details [results]="results" [gameResult]="gameResult"></app-card-details>
+    </mat-tab>
+
+    <mat-tab label="Player Results">
+      <app-bet-result [results]="results" [betOn]="'PLAYER'"></app-bet-result>
+    </mat-tab>
+
+    <mat-tab label="Banker Results">
+      <app-bet-result [results]="results" [betOn]="'BANKER'"></app-bet-result>
+    </mat-tab>
+
+  </mat-tab-group>
 </div>

@@ -1,0 +1,14 @@
+<div class="container mt-4">
+  <div class="row">
+    <div *ngFor="let column of columns" class="col">
+      <div class="row mt-4">
+        <div class="col-12">
+          <strong>{{ column.gender }}</strong>
+        </div>
+        <div *ngFor="let name of column.names" class="col-12">
+          {{ name }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
