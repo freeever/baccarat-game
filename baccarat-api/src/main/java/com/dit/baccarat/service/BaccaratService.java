@@ -19,45 +19,43 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BaccaratService {
 
-    private static final int INCREMENT_PCT = 16;
-    private static final int NUM_TO_GOBACK = 3;
-    private static final double MAX_BET = 93;
     private static final int CARDS_TO_DISCARD = 10;
 
     private final BetCalculator betCalculator;
 
-    public GameResult play(int numberOfRounds) {
+    public GameResult play(int numberOfShoes) {
         log.trace("Playing Baccarat Game ... ...");
         GameResult gameResult = new GameResult();
 
-        for (int i = 0; i < numberOfRounds; i++) {
+        List<SingleBetResult> betResults = new ArrayList<>();
+        for (int i = 0; i < numberOfShoes; i++) {
             // Deal 8 decks of cards in the current shoe
-            List<SingleBetResult> results = dealCards();
-
-            // calculate bets amount
-            betCalculator.calculateResult(results);
-
-            gameResult.getBetResults().addAll(results);
+            betResults.addAll(dealCards(i + 1));
         }
+
+        // calculate bets amount
+        List<SingleBetResult> completedResults = betCalculator.calculateResult(betResults);
+        gameResult.setBetResults(completedResults);
 
         return gameResult;
     }
 
     /**
      * Deal 8 decks of cards in the current shoe
+     * @param shoeNo No. of shoe
      */
-    public List<SingleBetResult> dealCards() {
+    public List<SingleBetResult> dealCards(int shoeNo) {
         List<SingleBetResult> results = new ArrayList<>();
 
-        List<Card> deck = initializeDeckForOneRound();
+        List<Card> shoe = initializeDeckForOneShoe();
 
-        while (deck.size() >= CARDS_TO_DISCARD) { // Ensure there are enough cards for one more round
+        while (shoe.size() >= CARDS_TO_DISCARD) { // Ensure there are enough cards for one more bet
             List<Card> playerHand = new ArrayList<>();
             List<Card> bankerHand = new ArrayList<>();
-            playerHand.add(dealHand(deck));
-            bankerHand.add(dealHand(deck));
-            playerHand.add(dealHand(deck));
-            bankerHand.add(dealHand(deck));
+            playerHand.add(dealHand(shoe));
+            bankerHand.add(dealHand(shoe));
+            playerHand.add(dealHand(shoe));
+            bankerHand.add(dealHand(shoe));
 
             int playerScore = calculateScore(playerHand);
             int bankerScore = calculateScore(bankerHand);
@@ -66,29 +64,35 @@ public class BaccaratService {
 
             // Player's third card rule
             Card playerThirdCard = null;
-            if (!noThirdCard && playerScore <= 5 && !deck.isEmpty()) {
-                playerThirdCard = deck.remove(0);
+            if (!noThirdCard && playerScore <= 5 && !shoe.isEmpty()) {
+                playerThirdCard = shoe.remove(0);
                 playerHand.add(playerThirdCard);
                 playerScore = calculateScore(playerHand);
             }
 
             // Banker's third card rule
-            if (!noThirdCard && shouldBankerDraw(bankerScore, playerScore, playerThirdCard, deck)) {
-                bankerHand.add(deck.remove(0));
+            if (!noThirdCard && shouldBankerDraw(bankerScore, playerScore, playerThirdCard, shoe)) {
+                bankerHand.add(shoe.remove(0));
                 bankerScore = calculateScore(bankerHand);
             }
 
             ResultEnum winner = determineResult(playerScore, bankerScore);
             if (winner.equals(ResultEnum.PLAYER) || winner.equals(ResultEnum.BANKER)) {
+                SingleResultSummary betOnPlayer = new SingleResultSummary();
+                betOnPlayer.setBetWon(winner.equals(ResultEnum.PLAYER));
+                SingleResultSummary betOnBanker = new SingleResultSummary();
+                betOnBanker.setBetWon(winner.equals(ResultEnum.BANKER));
+
                 SingleBetResult result = SingleBetResult.builder()
                         .index(results.size() + 1)
+                        .shoeNo(shoeNo)
                         .playerHand(playerHand)
                         .bankerHand(bankerHand)
                         .playerScore(playerScore)
                         .bankerScore(bankerScore)
                         .result(determineResult(playerScore, bankerScore))
-                        .betOnPlayer(new SingleResultSummary())
-                        .betOnBanker(new SingleResultSummary())
+                        .betOnPlayer(betOnPlayer)
+                        .betOnBanker(betOnBanker)
                         .build();
                 results.add(result);
             }
@@ -128,12 +132,12 @@ public class BaccaratService {
      * Build and shuffle all cards
      * @return Shuffled cards
      */
-    private List<Card> initializeDeckForOneRound() {
+    private List<Card> initializeDeckForOneShoe() {
         String[] suits = {"heart", "diamond", "club", "spade"};
         String[] ranks = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
         List<Card> deck = new ArrayList<>();
 
-        for (int i = 0; i < Constants.DECKS_PER_ROUND; i++) {
+        for (int i = 0; i < Constants.DECKS_PER_SHOE; i++) {
             for (String suit : suits) {
                 for (String rank : ranks) {
                     deck.add(new Card(suit, rank));

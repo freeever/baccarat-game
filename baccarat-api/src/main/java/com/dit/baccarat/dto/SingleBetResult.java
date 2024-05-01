@@ -12,6 +12,7 @@ import java.util.List;
 public class SingleBetResult {
 
     private int index;
+    private int shoeNo;
     private List<Card> playerHand;
     private List<Card> bankerHand;
     private int playerScore;

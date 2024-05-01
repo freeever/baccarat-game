@@ -21,13 +21,13 @@ public class ProofOfConceptService {
 
     private final BaccaratService baccaratService;
 
-    public BaccaratStatistic summarizeBaccaratBets(int numberOfPlays) {
+    public BaccaratStatistic summarizeBaccaratBets(int numberOfShoes) {
 
         BaccaratStatistic finalResult = new BaccaratStatistic();
         long totalBets = 0l;
 
-        for (int i = 0; i < numberOfPlays; i++) {
-            List<SingleBetResult> bets = baccaratService.dealCards();
+        for (int i = 0; i < numberOfShoes; i++) {
+            List<SingleBetResult> bets = baccaratService.dealCards(i + 1);
             totalBets += bets.size();
 //            log.info("Number of bets: {}", bets.size());
 //            for (SingleBetResult sbr : bets) {

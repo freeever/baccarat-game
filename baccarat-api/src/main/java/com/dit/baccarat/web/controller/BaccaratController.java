@@ -21,12 +21,12 @@ public class BaccaratController {
 
     private final BaccaratService baccaratService;
 
-    @GetMapping("/deal/{numberOfRounds}")
-    public ResponseEntity<GameResult> dealCards(@PathVariable(required = false) Integer numberOfRounds) {
-        numberOfRounds = numberOfRounds == null ? Constants.DEFAULT_ROUNDS : numberOfRounds; // Default to 8 decks if not specified
-        log.info("Dealing {} decks of cards", Constants.DECKS_PER_ROUND * numberOfRounds);
+    @GetMapping("/deal/{numberOfShoes}")
+    public ResponseEntity<GameResult> dealCards(@PathVariable(required = false) Integer numberOfShoes) {
+        numberOfShoes = numberOfShoes == null ? Constants.DEFAULT_SHOES : numberOfShoes; // Default to 8 decks if not specified
+        log.info("Dealing {} decks of cards", Constants.DECKS_PER_SHOE * numberOfShoes);
 
-        GameResult result = baccaratService.play(numberOfRounds);
+        GameResult result = baccaratService.play(numberOfShoes);
         return ResponseEntity.ok(result);
     }
 }

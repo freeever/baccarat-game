@@ -1,0 +1,69 @@
+package com.dit.baccarat.service;
+
+import com.dit.baccarat.dto.ResultEnum;
+import com.dit.baccarat.dto.SingleBetResult;
+import com.dit.baccarat.dto.SingleResultSummary;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+@Slf4j
+public class ServiceTestHelper {
+
+    public static List<SingleBetResult> initializeBetResults(List<ResultEnum> resultEnums) {
+        return IntStream.range(0, resultEnums.size())
+                .mapToObj(index -> SingleBetResult.builder()
+                        .index(index + 1)
+                        .result(resultEnums.get(index))
+                        .betOnPlayer(new SingleResultSummary())
+                        .betOnBanker(new SingleResultSummary())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    public static void printResultsByBetOn(List<SingleBetResult> betResults, ResultEnum betOn) {
+        if (betResults == null || betResults.isEmpty()) {
+            log.info("No results to process");
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder(betResults.get(0).getIndex() + " ==== "
+                + betResults.get(0).getResult() + " == ");
+        SingleBetResult previousResult = betResults.get(0);
+
+        for (SingleBetResult singleBetResult : betResults) {
+            SingleResultSummary playerResult = betOn.equals(ResultEnum.PLAYER) ?
+                    singleBetResult.getBetOnPlayer() : singleBetResult.getBetOnBanker();
+
+            if (singleBetResult.getResult().equals(previousResult.getResult())) {
+                sb.append(" ").append(playerResult.getAmount()).append(" ");
+            } else {
+//                sb.append(" ====== Balance: ")
+//                        .append(previousResult.getBetOnPlayer().getCurrentBalance());
+                log.info(sb.toString());
+                sb = new StringBuilder(singleBetResult.getIndex() + " ==== ")
+                        .append(singleBetResult.getResult()).append(" :: ").append(" ")
+                        .append(playerResult.getAmount()).append(" ");
+            }
+
+            previousResult = singleBetResult;
+        }
+        log.info(sb.toString());
+    }
+
+    public static void validateResultAmount(List<SingleBetResult> betResults, List<Integer> expectedAmounts) {
+        assertNotNull(betResults);
+        assertEquals(betResults.size(), expectedAmounts.size());
+
+        for (int i = 0; i < betResults.size(); i++) {
+            assertEquals(expectedAmounts.get(i), betResults.get(i).getBetOnPlayer().getAmount());
+        }
+    }
+
+
+}

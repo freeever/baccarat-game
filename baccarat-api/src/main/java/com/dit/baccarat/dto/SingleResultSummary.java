@@ -8,7 +8,7 @@ import lombok.Setter;
 public class SingleResultSummary {
     private boolean betWon;
     private int amount;
-    private int currentBalance;
+    private double currentBalance;
     private int winsInARow;
 
     private boolean isBreakPoint;

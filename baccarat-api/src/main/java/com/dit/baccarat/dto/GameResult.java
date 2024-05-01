@@ -18,17 +18,17 @@ public class GameResult {
         return betResults.size();
     }
 
-    public int getWorstPlayerBalance() {
-        return betResults.stream().mapToInt(betResult -> betResult.getBetOnPlayer().getCurrentBalance())
+    public double getWorstPlayerBalance() {
+        return betResults.stream().mapToDouble(betResult -> betResult.getBetOnPlayer().getCurrentBalance())
                 .min().orElse(-1);
     }
 
-    public int getWorstBankerBalance() {
-        return betResults.stream().mapToInt(betResult -> betResult.getBetOnBanker().getCurrentBalance())
+    public double getWorstBankerBalance() {
+        return betResults.stream().mapToDouble(betResult -> betResult.getBetOnBanker().getCurrentBalance())
                 .min().orElse(-1);
     }
 
-    public int getPlayerBalance() {
+    public double getPlayerBalance() {
         if (betResults == null || betResults.isEmpty()) {
             return 0;
         }
@@ -36,7 +36,7 @@ public class GameResult {
         return betResults.get(betResults.size() - 1).getBetOnPlayer().getCurrentBalance();
     }
 
-    public int getBankerBalance() {
+    public double getBankerBalance() {
         if (betResults == null || betResults.isEmpty()) {
             return 0;
         }

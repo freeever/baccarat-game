@@ -85,7 +85,7 @@ public class BaccaratServiceTest {
         for (int day = 0; day < DAYS_PER_MONTH; day++) {
 
             GameResult gameResult = baccaratService.play(PLAYS_PER_DAY);
-            int balance = betOn.equals(ResultEnum.PLAYER) ? gameResult.getPlayerBalance() : gameResult.getBankerBalance();
+            double balance = betOn.equals(ResultEnum.PLAYER) ? gameResult.getPlayerBalance() : gameResult.getBankerBalance();
             if (balance > 0) {
                 ++monthlyWinTimes;
             } else if (balance < 0) {

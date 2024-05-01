@@ -9,32 +9,51 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+/**
+ * Implementation A
+ *   - Basic amount change: WIN - Next Amount, LOOS - Same Amount. This rule might be impacted by the later rules
+ *   - Start from start amount (10) for each shoe
+ *   - Continue betting upon break
+ *   - For 0 1 0 1 group, next amount is the amount prior to the first 0 in the group
+ *   - When consequent 2 wins, the next amount is the same as the 2nd win amount
+ *   - For consequent 3 or more wins, go backwards to offset until WIN - LOOSE == 0
+ *     - If next (backwards) is "1" and then "0", by pass them and repeat checking this "0 1" group until no more this pair.
+ *       Then get the amount that is prior to the last found pair, and take the next amount in BET_AMOUNTS as the next bet amount.
+ *     - If no "0 1" pair is found, get the prior amount, and and take the next amount in BET_AMOUNTS as the next bet amount.
+ */
 @Slf4j
 @Profile("impl_a")
 @Service
 public class BetCalculatorImplA implements BetCalculator {
 
-    private static final int[] BET_AMOUNTS = { 10, 12, 14, 16, 18, 21, 24, 28, 33, 38, 44, 51, 59, 69, 80, 93 };
-//    private static final int[] BET_AMOUNTS = { 93, 80, 69, 59, 51, 44, 38, 33, 28, 24, 21, 18, 16, 14, 12, 10 };
-//    private static final int[] BET_AMOUNTS = { 10, 12, 14, 16, 20, 23, 26, 29, 40, 43, 46, 49, 80, 84, 88, 93 };
-//    private static final int[] BET_AMOUNTS = { 93, 88, 84, 80, 49, 46, 43, 40, 29, 26, 23, 20, 16, 14, 12, 10 };
-
     @Override
-    public void calculateResult(List<SingleBetResult> betResults) {
-        calculateByBetOn(betResults, ResultEnum.PLAYER, 0, 0);
-        calculateByBetOn(betResults, ResultEnum.BANKER, 0, 0);
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults) {
+        calculateByBetOn(betResults, null, ResultEnum.PLAYER, Optional.of(0), Optional.of(0.0));
+        calculateByBetOn(betResults, null, ResultEnum.BANKER, Optional.of(0), Optional.of(0.0));
+
+        return betResults;
     }
 
     /**
      * Calculate data for each bet, such as bet amount, balance after each bet, if is break point, etc.
      * @param betResults List of initial bet results
+     * @param completedResults Not used for impl-a
      * @param betOn Banker or Player
-     * @param startIndex index of the bet to start with
-     * @param currentBalance balance after each bet
+     * @param optionalStartIndex index of the bet to start with
+     * @param optionalCurrBalance balance after each bet
      */
     @Override
-    public void calculateByBetOn(List<SingleBetResult> betResults, ResultEnum betOn, int startIndex, int currentBalance) {
+    public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
+                                 ResultEnum betOn,
+                                 Optional<Integer> optionalStartIndex, Optional<Double> optionalCurrBalance) {
+        if (!optionalStartIndex.isPresent() || !optionalCurrBalance.isPresent()) {
+            throw new RuntimeException("startIndex and currentBalance are REQUIRED");
+        }
+
+        Integer startIndex = optionalStartIndex.get();
+        double currentBalance = optionalCurrBalance.get();
         int betAmount = BET_AMOUNTS[0];
         int winsInARow = 0;
 
@@ -76,7 +95,7 @@ public class BetCalculatorImplA implements BetCalculator {
             if (previousAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
                 log.trace("Bet for {} breaks on No. {}", betOn, index+1);
                 betResultRow.setBreakPoint(true);
-                calculateByBetOn(betResults, betOn, index+1, currentBalance);
+                calculateByBetOn(betResults, null, betOn, Optional.of(index+1), Optional.of(currentBalance));
                 return;
             }
         }
@@ -206,7 +225,7 @@ public class BetCalculatorImplA implements BetCalculator {
             if (!betSummaries.get(3).isBetWon() && betSummaries.get(2).isBetWon()
                     && !betSummaries.get(1).isBetWon() && betSummaries.get(0).isBetWon()) {
 
-                if (isActualIndex(currIndex, 3, betResults, betOn)) {  // Reach the first bet of the current round
+                if (isActualIndex(currIndex, 3, betResults, betOn)) {  // Reach the first bet of the current shoe
                     return -1;
                 } else if (currIndex >= 4) {
                     betSummaries.add(betResults.get(currIndex - 4).getSummaryByBetOn(betOn));

@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Profile;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -25,7 +25,6 @@ import static com.dit.baccarat.service.ImplATestHelper.TEST_CONSEQUENT_WINS_VALU
 import static com.dit.baccarat.service.ImplATestHelper.TEST_WINNERS_1;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
@@ -47,7 +46,7 @@ public class BetCalculatorImplATest {
         betCalculator.calculateResult(betResults);
 
         log.info("*********************** Printing Bet Results ***************************");
-        printResultsByBetOn(betResults, ResultEnum.PLAYER);
+        ServiceTestHelper.printResultsByBetOn(betResults, ResultEnum.PLAYER);
     }
 
     /**
@@ -112,20 +111,11 @@ public class BetCalculatorImplATest {
         assertEquals(results.size(), betResults.size());
         assertEquals(expectedAmounts.size(), betResults.size());
 
-        betCalculator.calculateByBetOn(betResults, betOn, 0, 0);
+        betCalculator.calculateByBetOn(betResults, null, betOn, Optional.of(0), Optional.of(0.0));
         log.info("*********************** Printing Bet Results ***************************");
-        printResultsByBetOn(betResults, betOn);
+        ServiceTestHelper.printResultsByBetOn(betResults, betOn);
 
-        validateResultAmount(betResults, expectedAmounts);
-    }
-
-    private void validateResultAmount(List<SingleBetResult> betResults, List<Integer> expectedAmounts) {
-        assertNotNull(betResults);
-        assertEquals(betResults.size(), expectedAmounts.size());
-
-        for (int i = 0; i < betResults.size(); i++) {
-            assertEquals(expectedAmounts.get(i), betResults.get(i).getBetOnPlayer().getAmount());
-        }
+        ServiceTestHelper.validateResultAmount(betResults, expectedAmounts);
     }
 
     private List<SingleBetResult> initializeBetResults(List<ResultEnum> resultEnums) {
@@ -147,33 +137,4 @@ public class BetCalculatorImplATest {
         return results;
     }
 
-    private static void printResultsByBetOn(List<SingleBetResult> betResults, ResultEnum betOn) {
-        if (betResults == null || betResults.isEmpty()) {
-            log.info("No results to process");
-            return;
-        }
-
-        StringBuilder sb = new StringBuilder(betResults.get(0).getIndex() + " ==== "
-                + betResults.get(0).getResult() + " == ");
-        SingleBetResult previousResult = betResults.get(0);
-
-        for (SingleBetResult singleBetResult : betResults) {
-            SingleResultSummary playerResult = betOn.equals(ResultEnum.PLAYER) ?
-                    singleBetResult.getBetOnPlayer() : singleBetResult.getBetOnBanker();
-
-            if (singleBetResult.getResult().equals(previousResult.getResult())) {
-                sb.append(" ").append(playerResult.getAmount()).append(" ");
-            } else {
-//                sb.append(" ====== Balance: ")
-//                        .append(previousResult.getBetOnPlayer().getCurrentBalance());
-                log.info(sb.toString());
-                sb = new StringBuilder(singleBetResult.getIndex() + " ==== ")
-                        .append(singleBetResult.getResult()).append(" :: ").append(" ")
-                        .append(playerResult.getAmount()).append(" ");
-            }
-
-            previousResult = singleBetResult;
-        }
-        log.info(sb.toString());
-    }
 }
