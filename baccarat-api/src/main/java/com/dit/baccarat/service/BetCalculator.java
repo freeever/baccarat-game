@@ -13,6 +13,9 @@ public interface BetCalculator {
 //    int[] BET_AMOUNTS = { 10, 12, 14, 16, 20, 23, 26, 29, 40, 43, 46, 49, 80, 84, 88, 93 };
 //    int[] BET_AMOUNTS = { 93, 88, 84, 80, 49, 46, 43, 40, 29, 26, 23, 20, 16, 14, 12, 10 };
 
+//    int[] BET_AMOUNTS = { 20, 24, 28, 32, 36, 42, 48, 56, 66, 76, 88, 102, 118, 138, 160, 186 };
+//    int[] BET_AMOUNTS = { 20, 25, 30, 35, 40, 45, 50, 55, 65, 75, 85, 100, 115, 135, 160, 190 };
+
     List<SingleBetResult> calculateResult(List<SingleBetResult> betResults);
 
     void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults, ResultEnum betOn, Optional<Integer> optionalStartIndex, Optional<Double> optionalCurrBalance);

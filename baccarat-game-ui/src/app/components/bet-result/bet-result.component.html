@@ -1,9 +1,19 @@
 <div class="container-fluid">
+  <div class="row mb-2">
+    <div class="col-md-12">
+      <b>Note:</b> Column "1" is for <b>WON</b> bets, column "0" is for <b>LOST</b> bets
+    </div>
+  </div>
+
   <div *ngFor="let row of rows; let i = index" class="row mb-2">
-    <div *ngFor="let column of row" [ngClass]="{'banker-col': column.result === 'BANKER', 'player-col': column.result === 'PLAYER'}" class="col">
-      <div class="result">{{ column.winner }}</div>
+    <div *ngFor="let column of row" class="col">
+      <div class="result">
+        {{ column.isWon[0] ? '1' : '0' }}
+      </div>
       <hr>
-      <div *ngFor="let amount of column.amounts" class="amount">{{ amount }}</div>
+      <div *ngFor="let amount of column.amounts" class="amount">
+        {{ amount }}
+      </div>
     </div>
     <div *ngIf="i < rows.length - 1" class="w-100 divider"></div>
   </div>

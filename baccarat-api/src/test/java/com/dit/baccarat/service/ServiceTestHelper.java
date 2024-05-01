@@ -56,7 +56,7 @@ public class ServiceTestHelper {
         log.info(sb.toString());
     }
 
-    public static void validateResultAmount(List<SingleBetResult> betResults, List<Integer> expectedAmounts) {
+    public static void validateResultAmount(List<SingleBetResult> betResults, List<Double> expectedAmounts) {
         assertNotNull(betResults);
         assertEquals(betResults.size(), expectedAmounts.size());
 

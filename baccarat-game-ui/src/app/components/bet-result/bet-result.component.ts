@@ -32,7 +32,7 @@ export class BetResultComponent implements OnChanges {
       }
 
       let amount = this.betOn == 'PLAYER' ? [bet.betOnPlayer.amount] : [bet.betOnBanker.amount];
-      let winner = bet.result == 'PLAYER' ? '1' : '0';
+      let isWon = this.betOn == 'PLAYER' ? [bet.betOnPlayer.betWon] : [bet.betOnBanker.betWon];
       if (bet.result !== currentResult) {
 
         if (currentRow.length >= 30) {
@@ -42,8 +42,8 @@ export class BetResultComponent implements OnChanges {
 
         currentResult = bet.result;
         currentColumn = {
-           winner: winner,
-           amounts: amount
+          isWon: isWon,
+          amounts: amount
         };
         currentRow.push(currentColumn);
       } else {
@@ -55,6 +55,5 @@ export class BetResultComponent implements OnChanges {
     if (currentRow.length > 0) {
       this.rows.push(currentRow);
     }
-
   }
 }

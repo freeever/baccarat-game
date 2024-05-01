@@ -37,7 +37,7 @@ public class BetCalculatorImplBTest {
         testResultsUponAmount(TEST_MANUAL_1, TEST_MANUAL_1_VALUES, ResultEnum.PLAYER);
     }
 
-    private void testResultsUponAmount(List<ResultEnum> results, List<Integer> expectedAmounts, ResultEnum betOn) {
+    private void testResultsUponAmount(List<ResultEnum> results, List<Double> expectedAmounts, ResultEnum betOn) {
         List<SingleBetResult> betResults = initializeBetResults(results);
         assertEquals(results.size(), betResults.size());
         assertEquals(expectedAmounts.size(), betResults.size());

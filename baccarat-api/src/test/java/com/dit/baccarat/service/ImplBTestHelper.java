@@ -41,7 +41,7 @@ public class ImplBTestHelper {
      *                                     21
      *
      */
-    public static final List<Integer> TEST_MANUAL_1_VALUES = new ArrayList(Arrays.asList(
+    public static final List<Double> TEST_MANUAL_1_VALUES = new ArrayList(Arrays.asList(
             10,
             10,
             10, 10,

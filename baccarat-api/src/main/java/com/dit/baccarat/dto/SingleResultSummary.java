@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 public class SingleResultSummary {
     private boolean betWon;
-    private int amount;
+    private double amount;
     private double currentBalance;
     private int winsInARow;
 

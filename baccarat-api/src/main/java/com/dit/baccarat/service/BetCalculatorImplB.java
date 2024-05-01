@@ -26,7 +26,7 @@ import java.util.Optional;
 @Slf4j
 @Profile("impl_b")
 @Service
-public class BetCalculatorImplB implements BetCalculator {
+public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculator {
     
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults) {
@@ -52,24 +52,28 @@ public class BetCalculatorImplB implements BetCalculator {
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
                                  ResultEnum betOn,
                                  Optional<Integer> optionalStartIndex, Optional<Double> optionalCurrBalance) {
-
         // Set amount for the 1st result
         SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
         firstResult.setAmount(BET_AMOUNTS[0]);
-        firstResult.setCurrentBalance(firstResult.isBetWon() ? BET_AMOUNTS[0] : -BET_AMOUNTS[0]);
+
+        firstResult.setCurrentBalance(calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
+
+
 
         int brokenIndex = -1;
         for (int i = 0; i < betResults.size() - 1; i++) {
 
             SingleResultSummary currResult = betResults.get(i).getSummaryByBetOn(betOn);
             SingleResultSummary nextResult = betResults.get(i + 1).getSummaryByBetOn(betOn);
-            int nextAmount = getNextAmount(betResults, i, betOn);
+            double nextAmount = getNextAmount(betResults, i, betOn);
             nextResult.setAmount(nextAmount);
-            nextResult.setCurrentBalance(currResult.getCurrentBalance() + (nextResult.isBetWon() ? nextAmount : -nextAmount));
+            nextResult.setCurrentBalance(currResult.getCurrentBalance() +
+                    calcAmountByBetOn(betResults.get(i + 1).getResult(), betOn, nextAmount));
 
             if (nextAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
-//                log.info("Brokennnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn");
+                nextResult.setBreakPoint(true);
                 brokenIndex = i + 1;
+//                log.info("{} - Broken ================== at {} ", betOn, brokenIndex);
                 break;
             }
         }
@@ -94,8 +98,8 @@ public class BetCalculatorImplB implements BetCalculator {
             return;
         }
 
-        completedResults.addAll(betResults.subList(0, brokenIndex));  // Add completed to the completedResults
-        betResults.subList(0, brokenIndex).clear();
+        completedResults.addAll(betResults.subList(0, brokenIndex + 1));  // Add completed to the completedResults
+        betResults.subList(0, brokenIndex + 1).clear();
     }
 
     /**
@@ -105,11 +109,11 @@ public class BetCalculatorImplB implements BetCalculator {
      * @param betOn Banker or Player
      * @return the amount that will be assigned to the next bet result in betResults
      */
-    private int getNextAmount(List<SingleBetResult> betResults, int currIndex, ResultEnum betOn) {
+    private double getNextAmount(List<SingleBetResult> betResults, int currIndex, ResultEnum betOn) {
 
         SingleResultSummary currResult = betResults.get(currIndex).getSummaryByBetOn(betOn);
 
-        int currAmount = currResult.getAmount();
+        double currAmount = currResult.getAmount();
         if (currIndex == 0) {
             return currAmount;
         }
@@ -164,7 +168,7 @@ public class BetCalculatorImplB implements BetCalculator {
      * @param theAmount The amount that we do the search based on
      * @param offset The forwards offset upon the index of theAmount in BET_AMOUNTS, which is used to find the target amount
      */
-    private Integer findNextAmountByOffset(int theAmount, int offset) {
+    private double findNextAmountByOffset(double theAmount, int offset) {
         if (offset == 0) {
             return theAmount;
         }
@@ -187,7 +191,7 @@ public class BetCalculatorImplB implements BetCalculator {
      * @param theAmount The amount that we do the search based on
      * @param offset The forwards offset upon the index of theAmount in BET_AMOUNTS, which is used to find the target amount
      */
-    private static Integer findPreviousAmountByOffset(int theAmount, int offset) {
+    private static double findPreviousAmountByOffset(double theAmount, int offset) {
         if (offset == 0) {
             return theAmount;
         }

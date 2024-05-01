@@ -1,6 +1,5 @@
 package com.dit.baccarat.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,22 +17,43 @@ public class GameResult {
         return betResults.size();
     }
 
-    public double getWorstPlayerBalance() {
-        return betResults.stream().mapToDouble(betResult -> betResult.getBetOnPlayer().getCurrentBalance())
+    public long getPlayerNumOfBreaks() {
+        return betResults.stream()
+                .filter(betResult -> betResult.getSummaryByBetOn(ResultEnum.PLAYER).isBreakPoint())
+                .count();
+    }
+
+    public long getBankerNumOfBreaks() {
+        return betResults.stream()
+                .filter(betResult -> betResult.getSummaryByBetOn(ResultEnum.BANKER).isBreakPoint())
+                .count();
+    }
+
+    public double getLowestPlayerBalance() {
+        return (int)betResults.stream().mapToDouble(betResult -> betResult.getBetOnPlayer().getCurrentBalance())
                 .min().orElse(-1);
     }
 
-    public double getWorstBankerBalance() {
-        return betResults.stream().mapToDouble(betResult -> betResult.getBetOnBanker().getCurrentBalance())
+    public double getLowestBankerBalance() {
+        return (int)betResults.stream().mapToDouble(betResult -> betResult.getBetOnBanker().getCurrentBalance())
                 .min().orElse(-1);
     }
 
-    public double getPlayerBalance() {
+    public double getHighestPlayerBalance() {
+        return (int)betResults.stream().mapToDouble(betResult -> betResult.getBetOnPlayer().getCurrentBalance())
+                .max().orElse(-1);
+    }
+
+    public double getHighestBankerBalance() {
+        return (int)betResults.stream().mapToDouble(betResult -> betResult.getBetOnBanker().getCurrentBalance())
+                .max().orElse(-1);
+    }
+    public int getPlayerBalance() {
         if (betResults == null || betResults.isEmpty()) {
             return 0;
         }
 
-        return betResults.get(betResults.size() - 1).getBetOnPlayer().getCurrentBalance();
+        return (int)betResults.get(betResults.size() - 1).getBetOnPlayer().getCurrentBalance();
     }
 
     public double getBankerBalance() {
@@ -41,7 +61,7 @@ public class GameResult {
             return 0;
         }
 
-        return betResults.get(betResults.size() - 1).getBetOnBanker().getCurrentBalance();
+        return (int)betResults.get(betResults.size() - 1).getBetOnBanker().getCurrentBalance();
     }
 
 }

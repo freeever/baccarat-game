@@ -5,6 +5,8 @@
   text-align: center;
   flex: 0 0 calc(100% / 30); /* Flex basis set to occupy space for 30 columns per row */
   max-width: calc(100% / 30);
+  padding-left: 1px;
+  padding-right: 1px;
 }
 
 /* Style for result and amount */
@@ -30,11 +32,10 @@ hr {
   col-span: all; /* Span the entire width */
 }
 
-/* Different background colors based on result type */
-.banker-col {
-  background-color: #add8e6; /* Light blue */
+.row.mb-2 > .col-md-12 {
+  width: 100%;
+  white-space: nowrap;  /* Prevent wrapping of content within this row */
+  text-align: right;    /* Align text to the right side */
+  display: block;       /* Ensure the div behaves as a block-level element */
 }
 
-.player-col {
-  background-color: #f08080; /* Light coral */
-}

@@ -26,7 +26,7 @@ import java.util.Optional;
 @Slf4j
 @Profile("impl_a")
 @Service
-public class BetCalculatorImplA implements BetCalculator {
+public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculator {
 
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults) {
@@ -54,23 +54,19 @@ public class BetCalculatorImplA implements BetCalculator {
 
         Integer startIndex = optionalStartIndex.get();
         double currentBalance = optionalCurrBalance.get();
-        int betAmount = BET_AMOUNTS[0];
+        double betAmount = BET_AMOUNTS[0];
         int winsInARow = 0;
 
         for (int index = startIndex; index < betResults.size(); index++) {
             log.trace("Calculating No. {} result for Betting On {} ... ...", index+1, betOn);
-            int previousAmount = betAmount;
+            double previousAmount = betAmount;
             SingleBetResult singleBetResult =  betResults.get(index);
             SingleResultSummary betResultRow = singleBetResult.getSummaryByBetOn(betOn);
             betResultRow.setAmount(betAmount);
 
-            if (singleBetResult.getResult().equals(betOn)) {  // Win the current bet
+            if (betResultRow.isBetWon()) {  // Win the current bet
                 betResultRow.setBetWon(true);
-                if (betOn.equals(ResultEnum.PLAYER)) {
-                    currentBalance += betAmount;
-                } else {
-                    currentBalance += betAmount * 0.95;  // 5% commission for banker win
-                }
+                currentBalance += calcAmountByBetOn(singleBetResult.getResult(), betOn, betAmount);
 
                 if (winsInARow == 0) {
                     betAmount = getBetAmountForFirstWonBet(betAmount, betResults, index, betOn);
@@ -104,8 +100,8 @@ public class BetCalculatorImplA implements BetCalculator {
     /**
      * When the current bet is the 3rd or more WON bet in a consequent WON bets, get the next bet amount
      */
-    public int getNextBetAmountForConsequentWins(List<SingleBetResult> betResults, ResultEnum betOn,
-                                                 int betAmount, int currIndex) {
+    public double getNextBetAmountForConsequentWins(List<SingleBetResult> betResults, ResultEnum betOn,
+                                                    double betAmount, int currIndex) {
         int backTotalWins = 0;
         for (int index = currIndex; index >= 0; index--) {
             if (betResults.get(index).getResult().equals(ResultEnum.TIE)) {
@@ -163,10 +159,10 @@ public class BetCalculatorImplA implements BetCalculator {
      * @param currIndex The current index
      * @param betOn BANKER or PLAYER
      */
-    private int getBetAmountForFirstWonBet(int currentBeAmt, List<SingleBetResult> betResults,
+    private double getBetAmountForFirstWonBet(double currentBeAmt, List<SingleBetResult> betResults,
                                            int currIndex, ResultEnum betOn) {
         // Scenario #1
-        int group0101NextAmount = find0101GroupNextAmount(betResults, currIndex, betOn);
+        double group0101NextAmount = find0101GroupNextAmount(betResults, currIndex, betOn);
         if (group0101NextAmount > 0) {
             return group0101NextAmount;
         }
@@ -182,7 +178,7 @@ public class BetCalculatorImplA implements BetCalculator {
         return -1;
     }
 
-    private Integer getNextAmtFromDefinedAmtList(int currentBeAmt, SingleResultSummary currBetResult) {
+    private Integer getNextAmtFromDefinedAmtList(double currentBeAmt, SingleResultSummary currBetResult) {
         if (currBetResult.getAmount() < BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
             for (int i = 0; i < BET_AMOUNTS.length - 1; i++) {
                 if (BET_AMOUNTS[i] == currentBeAmt) {
@@ -207,7 +203,7 @@ public class BetCalculatorImplA implements BetCalculator {
      *   the 1st bet in the group, which is the 1st row of #11
      *
      */
-    public int find0101GroupNextAmount(List<SingleBetResult> betResults, int currIndex, ResultEnum betOn) {
+    public double find0101GroupNextAmount(List<SingleBetResult> betResults, int currIndex, ResultEnum betOn) {
 
         if (isActualIndex(currIndex, 0, betResults, betOn)
             || isActualIndex(currIndex, 1, betResults, betOn)
@@ -276,7 +272,7 @@ public class BetCalculatorImplA implements BetCalculator {
      *
      *  If the last found pair is at the start of betResults, returns BET_AMOUNTS[0]
      */
-    public int findAmountBy01Group(List<SingleBetResult> betResults, int index, ResultEnum betOn, int currIndexForTrack) {
+    public double findAmountBy01Group(List<SingleBetResult> betResults, int index, ResultEnum betOn, int currIndexForTrack) {
 //        log.info("Current index : {} - findAmountBy01Group Checking 0 1 group from {}", currIndexForTrack, index);
         if (index < 2) {  // Not enough space to have two elements before index
             return -1;

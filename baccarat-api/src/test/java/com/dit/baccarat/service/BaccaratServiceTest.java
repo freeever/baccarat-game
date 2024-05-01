@@ -14,7 +14,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 @SpringBootTest
 public class BaccaratServiceTest {
 
-    private static final int PLAYS_PER_DAY = 10;
+    private static final int PLAYS_PER_DAY = 100;
     private static final int DAYS_PER_MONTH = 22;
     private static final int MONTHS_PER_YEAR = 12;
     private static final int YEARS_TO_PLAY = 5;
@@ -41,15 +41,15 @@ public class BaccaratServiceTest {
 
         log.info("================== {} ==================\n", betOn);
 
-        int maxTotalBalance = 0;
-        int minTotalBalance = 0;
+        double maxTotalBalance = 0;
+        double minTotalBalance = 0;
 
         for (int i = 0; i < 20; i++) {
-            int totalBalance = 0;
+            double totalBalance = 0;
 
             for (int year = 0; year < YEARS_TO_PLAY; year++) {
 
-                int yearlyBalance = 0;
+                double yearlyBalance = 0;
 
                 for(int month = 0; month < MONTHS_PER_YEAR; month++) {
 
@@ -77,10 +77,10 @@ public class BaccaratServiceTest {
         log.info("Max Balacne: {} ====== Min Balance: {}", maxTotalBalance, minTotalBalance);
     }
 
-    private int runMonthlyBet(int yearlyBalance, ResultEnum betOn) {
+    private double runMonthlyBet(double yearlyBalance, ResultEnum betOn) {
         int monthlyWinTimes = 0;
         int monthlyLostTimes = 0;
-        int monthlyBalance = 0;
+        double monthlyBalance = 0;
 
         for (int day = 0; day < DAYS_PER_MONTH; day++) {
 

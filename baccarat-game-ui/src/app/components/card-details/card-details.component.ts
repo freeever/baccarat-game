@@ -19,16 +19,7 @@ export class CardDetailsComponent implements OnInit {
       return 'broke-point';
     }
 
-    switch(result.result) {
-      case 'BANKER':
-        return 'win';
-      case 'PLAYER':
-        return 'loose';
-      case 'TIE':
-        return 'tie';
-      default:
-        return '';
-    }
+    return result.betOnBanker.betWon ? 'win' : 'loose';
   }
 
   getPlayerStyle(result: any) {
@@ -36,16 +27,7 @@ export class CardDetailsComponent implements OnInit {
       return 'broke-point';
     }
 
-    switch(result.result) {
-      case 'PLAYER':
-        return 'win';
-      case 'BANKER':
-        return 'loose';
-      case 'TIE':
-        return 'tie';
-      default:
-        return '';
-    }
+    return result.betOnPlayer.betWon ? 'win' : 'loose';
   }
 
 }

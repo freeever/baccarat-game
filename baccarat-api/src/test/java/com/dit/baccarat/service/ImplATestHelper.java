@@ -128,7 +128,7 @@ public class ImplATestHelper {
             ResultEnum.BANKER
                                                                                              ));
 
-    public static final List<Integer> TEST_CONSEQUENT_WINS_VALUES = new ArrayList(Arrays.asList(
+    public static final List<Double> TEST_CONSEQUENT_WINS_VALUES = new ArrayList(Arrays.asList(
             10,
             12,
             12, 14,
@@ -167,7 +167,7 @@ public class ImplATestHelper {
             ResultEnum.PLAYER, ResultEnum.PLAYER, ResultEnum.PLAYER, ResultEnum.PLAYER
     ));
 
-    public static final List<Integer> TEST_CONSEQUENT_WINS_AT_BEGINNING_VALUES = new ArrayList(Arrays.asList(
+    public static final List<Double> TEST_CONSEQUENT_WINS_AT_BEGINNING_VALUES = new ArrayList(Arrays.asList(
             10, 10,
             10, 12, 12,
             10,
@@ -201,7 +201,7 @@ public class ImplATestHelper {
             ResultEnum.BANKER
     ));
 
-    public static final List<Integer> TEST_CONSEQUENT_WINS_01_GROUP_VALUES = new ArrayList(Arrays.asList(
+    public static final List<Double> TEST_CONSEQUENT_WINS_01_GROUP_VALUES = new ArrayList(Arrays.asList(
             10, 10, 10,
             10, 12, 12,
             10,   // index = 6

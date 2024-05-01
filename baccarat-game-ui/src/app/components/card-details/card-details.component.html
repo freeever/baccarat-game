@@ -23,10 +23,6 @@
               <div class="hand-container">
                 <div class="cards">
                   <img *ngFor="let card of result.playerHand" class="svg" src="/assets/images/{{card.suit}}_{{card.rank}}.svg"/>
-                  <!-- <div *ngFor="let card of result.playerHand">
-                    {{card.suit}}_{{card.rank}}
-                  </div> -->
-
                 </div>
                 <div class="score"><b>Score:</b> {{ result.playerScore }}</div>
               </div>
@@ -35,9 +31,6 @@
               <div class="hand-container">
                 <div class="cards">
                   <img *ngFor="let card of result.bankerHand" class="svg" src="/assets/images/{{card.suit}}_{{card.rank}}.svg"/>
-                  <!-- <div *ngFor="let card of result.bankerHand">
-                    {{card.suit}}_{{card.rank}}
-                  </div> -->
                 </div>
                 <div class="score"><b>Score:</b> {{ result.bankerScore }}</div>
               </div>

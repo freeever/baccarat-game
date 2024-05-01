@@ -106,7 +106,7 @@ public class BetCalculatorImplATest {
         testResultsUponAmount(TEST_CONSEQUENT_WINS_01_GROUP, TEST_CONSEQUENT_WINS_01_GROUP_VALUES, ResultEnum.PLAYER);
     }
 
-    private void testResultsUponAmount(List<ResultEnum> results, List<Integer> expectedAmounts, ResultEnum betOn) {
+    private void testResultsUponAmount(List<ResultEnum> results, List<Double> expectedAmounts, ResultEnum betOn) {
         List<SingleBetResult> betResults = initializeBetResults(results);
         assertEquals(results.size(), betResults.size());
         assertEquals(expectedAmounts.size(), betResults.size());
