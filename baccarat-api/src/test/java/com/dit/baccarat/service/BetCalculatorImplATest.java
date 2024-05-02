@@ -111,7 +111,7 @@ public class BetCalculatorImplATest {
         assertEquals(results.size(), betResults.size());
         assertEquals(expectedAmounts.size(), betResults.size());
 
-        betCalculator.calculateByBetOn(betResults, null, betOn, Optional.of(0), Optional.of(0.0));
+        betCalculator.calculateByBetOn(betResults, null, betOn, 0.0, Optional.of(0));
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestHelper.printResultsByBetOn(betResults, betOn);
 

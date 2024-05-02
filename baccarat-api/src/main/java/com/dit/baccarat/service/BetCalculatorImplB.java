@@ -32,10 +32,10 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
     public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults) {
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, ResultEnum.PLAYER, Optional.empty(), Optional.empty());
+        calculateByBetOn(oriResults, playerCompleted, ResultEnum.PLAYER, 0.0, Optional.empty());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, ResultEnum.BANKER, Optional.empty(), Optional.empty());
+        calculateByBetOn(playerCompleted, completedResults, ResultEnum.BANKER, 0.0, Optional.empty());
 
         return completedResults;
     }
@@ -45,22 +45,20 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
      * @param betResults List of initialized bet results, which do not have bet amount, balance, etc.
      * @param completedResults the calculated results moved from betResults
      * @param betOn Banker or Player
+     * @param currentBalance balance when this method is called
      * @param optionalStartIndex index of the bet to start with. NOT USED for impl-b
-     * @param optionalCurrBalance balance after each bet. NOT USED for impl-b
      */
     @Override
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 ResultEnum betOn,
-                                 Optional<Integer> optionalStartIndex, Optional<Double> optionalCurrBalance) {
+                                 ResultEnum betOn, double currentBalance,
+                                 Optional<Integer> optionalStartIndex) {
         // Set amount for the 1st result
         SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
         firstResult.setAmount(BET_AMOUNTS[0]);
-
-        firstResult.setCurrentBalance(calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
-
-
+        firstResult.setCurrentBalance(currentBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
 
         int brokenIndex = -1;
+        double balanceOnBroken = 0;
         for (int i = 0; i < betResults.size() - 1; i++) {
 
             SingleResultSummary currResult = betResults.get(i).getSummaryByBetOn(betOn);
@@ -73,6 +71,7 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
             if (nextAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
                 nextResult.setBreakPoint(true);
                 brokenIndex = i + 1;
+                balanceOnBroken = nextResult.getCurrentBalance();
 //                log.info("{} - Broken ================== at {} ", betOn, brokenIndex);
                 break;
             }
@@ -87,7 +86,7 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
         }
 
         if (!CollectionUtils.isEmpty(betResults)) {
-            calculateByBetOn(betResults, completedResults, betOn, Optional.empty(), Optional.empty());
+            calculateByBetOn(betResults, completedResults, betOn, balanceOnBroken, Optional.empty());
         }
     }
 

@@ -38,8 +38,8 @@
             <td>
               {{ result.result === 'BANKER' ? 'Banker' : result.result === 'PLAYER' ? 'Player' : 'TIE' }}
             </td>
-            <td [ngClass]="getPlayerStyle(result)">{{ result.betOnPlayer.amount }}</td>
-            <td [ngClass]="getBankerStyle(result)">{{ result.betOnBanker.amount }}</td>
+            <td [ngClass]="getPlayerStyle(result)">{{ result.betOnPlayer.amount }} - {{ roundUp(result.betOnPlayer.currentBalance) }}</td>
+            <td [ngClass]="getBankerStyle(result)">{{ result.betOnBanker.amount }} - {{ roundUp(result.betOnBanker.currentBalance) }}</td>
     </tr>
         </tbody>
       </table>

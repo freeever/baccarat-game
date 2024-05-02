@@ -30,4 +30,8 @@ export class CardDetailsComponent implements OnInit {
     return result.betOnPlayer.betWon ? 'win' : 'loose';
   }
 
+  roundUp(value: number) {
+    return Math.round(value);
+  }
+
 }

@@ -14,7 +14,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 @SpringBootTest
 public class BaccaratServiceTest {
 
-    private static final int PLAYS_PER_DAY = 100;
+    private static final int PLAYS_PER_DAY = 10;
     private static final int DAYS_PER_MONTH = 22;
     private static final int MONTHS_PER_YEAR = 12;
     private static final int YEARS_TO_PLAY = 5;

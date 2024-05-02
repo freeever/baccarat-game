@@ -30,8 +30,8 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
 
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults) {
-        calculateByBetOn(betResults, null, ResultEnum.PLAYER, Optional.of(0), Optional.of(0.0));
-        calculateByBetOn(betResults, null, ResultEnum.BANKER, Optional.of(0), Optional.of(0.0));
+        calculateByBetOn(betResults, null, ResultEnum.PLAYER, 0.0, Optional.of(0));
+        calculateByBetOn(betResults, null, ResultEnum.BANKER, 0.0, Optional.of(0));
 
         return betResults;
     }
@@ -41,19 +41,18 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
      * @param betResults List of initial bet results
      * @param completedResults Not used for impl-a
      * @param betOn Banker or Player
+     * @param currentBalance the balance when this method is called
      * @param optionalStartIndex index of the bet to start with
-     * @param optionalCurrBalance balance after each bet
      */
     @Override
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 ResultEnum betOn,
-                                 Optional<Integer> optionalStartIndex, Optional<Double> optionalCurrBalance) {
-        if (!optionalStartIndex.isPresent() || !optionalCurrBalance.isPresent()) {
+                                 ResultEnum betOn, double currentBalance,
+                                 Optional<Integer> optionalStartIndex) {
+        if (!optionalStartIndex.isPresent()) {
             throw new RuntimeException("startIndex and currentBalance are REQUIRED");
         }
 
         Integer startIndex = optionalStartIndex.get();
-        double currentBalance = optionalCurrBalance.get();
         double betAmount = BET_AMOUNTS[0];
         int winsInARow = 0;
 
@@ -91,7 +90,7 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
             if (previousAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
                 log.trace("Bet for {} breaks on No. {}", betOn, index+1);
                 betResultRow.setBreakPoint(true);
-                calculateByBetOn(betResults, null, betOn, Optional.of(index+1), Optional.of(currentBalance));
+                calculateByBetOn(betResults, null, betOn, currentBalance, Optional.of(index+1));
                 return;
             }
         }

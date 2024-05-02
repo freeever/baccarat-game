@@ -30,6 +30,16 @@ export class BaccaratGameComponent {
     .subscribe();
   }
 
+  get playerBalance() {
+    return this.results?.reduce((amt: number, result: any) => result.betOnPlayer.betWon ?
+      amt + result.betOnPlayer.amount : amt - result.betOnPlayer.amount, 0);
+  }
+
+  get bankerBalance() {
+    return this.results?.reduce((amt: number, result: any) => result.betOnBanker.betWon ?
+      amt + Math.round(result.betOnBanker.amount * 0.95) : amt - result.betOnBanker.amount, 0);
+  }
+
   get results() {
     return this.gameResult ? this.gameResult.betResults : [];
   }

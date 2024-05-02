@@ -43,7 +43,7 @@ public class BetCalculatorImplBTest {
         assertEquals(expectedAmounts.size(), betResults.size());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        betCalculator.calculateByBetOn(betResults, completedResults, betOn, Optional.empty(), Optional.empty());
+        betCalculator.calculateByBetOn(betResults, completedResults, betOn, 0.0, Optional.empty());
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestHelper.printResultsByBetOn(completedResults, betOn);
 
