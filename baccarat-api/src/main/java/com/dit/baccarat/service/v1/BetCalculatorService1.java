@@ -1,16 +1,16 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v1;
 
-import com.dit.baccarat.dto.GameParameter;
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.dto.SingleResultSummary;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.config.GameConfig;
+import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.dto.comm.SingleResultSummary;
+import com.dit.baccarat.service.BaseBetCalculatorService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Implementation A
@@ -21,18 +21,22 @@ import java.util.Optional;
  *   - When consequent 2 wins, the next amount is the same as the 2nd win amount
  *   - For consequent 3 or more wins, go backwards to offset until WIN - LOOSE == 0
  *     - If next (backwards) is "1" and then "0", bypass them and repeat checking this "0 1" group until no more this pair.
- *       Then get the amount that is prior to the last found pair, and take the next amount in BET_AMOUNTS as the next bet amount.
- *     - If no "0 1" pair is found, get the prior amount, and take the next amount in BET_AMOUNTS as the next bet amount.
+ *       Then get the amount that is prior to the last found pair, and take the next amount in gameConfig.getBetAmounts() as the next bet amount.
+ *     - If no "0 1" pair is found, get the prior amount, and take the next amount in gameConfig.getBetAmounts() as the next bet amount.
  */
 @Slf4j
-@Profile("impl_a")
 @Service
-public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculator {
+public class BetCalculatorService1 extends BaseBetCalculatorService<GameParameter> {
+
+    public BetCalculatorService1(GameConfig gameConfig) {
+        super(gameConfig);
+    }
 
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults, GameParameter gameParameter) {
-        calculateByBetOn(betResults, null, gameParameter, ResultEnum.PLAYER, 0.0, Optional.of(0));
-        calculateByBetOn(betResults, null, gameParameter, ResultEnum.BANKER, 0.0, Optional.of(0));
+        log.info("BetCalculatorService V1 :: calculateResult");
+        calculateByBetOn(betResults, ResultEnum.PLAYER, 0.0, 0);
+        calculateByBetOn(betResults, ResultEnum.BANKER, 0.0, 0);
 
         return betResults;
     }
@@ -40,22 +44,13 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
     /**
      * Calculate data for each bet, such as bet amount, balance after each bet, if is break point, etc.
      * @param betResults List of initial bet results
-     * @param completedResults Not used for impl-a
-     * @param gameParameter parameters
      * @param betOn Banker or Player
      * @param previousBreakBalance the balance when this method is called
-     * @param optionalStartIndex index of the bet to start with
      */
-    @Override
-    public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 GameParameter gameParameter, ResultEnum betOn, double previousBreakBalance,
-                                 Optional<Integer> optionalStartIndex) {
-        if (!optionalStartIndex.isPresent()) {
-            throw new RuntimeException("startIndex and currentBalance are REQUIRED");
-        }
+    public void calculateByBetOn(List<SingleBetResult> betResults, ResultEnum betOn, double previousBreakBalance,
+                                 int startIndex) {
 
-        Integer startIndex = optionalStartIndex.get();
-        double betAmount = BET_AMOUNTS[0];
+        double betAmount = gameConfig.getBetAmounts()[0];
         int winsInARow = 0;
 
         for (int index = startIndex; index < betResults.size(); index++) {
@@ -89,10 +84,10 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
             betResultRow.setCurrentBalance(previousBreakBalance);
             betResultRow.setWinsInARow(winsInARow);
 
-            if (previousAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
+            if (previousAmount == gameConfig.getBetAmounts()[gameConfig.getBetAmounts().length - 1]) {
                 log.trace("Bet for {} breaks on No. {}", betOn, index+1);
                 betResultRow.setBreakPoint(true);
-                calculateByBetOn(betResults, null, gameParameter, betOn, previousBreakBalance, Optional.of(index+1));
+                calculateByBetOn(betResults, betOn, previousBreakBalance, index+1);
                 return;
             }
         }
@@ -110,7 +105,7 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
             }
 
             if (betResults.get(index).getSummaryByBetOn(betOn).isBreakPoint()) {
-                return BET_AMOUNTS[0];
+                return gameConfig.getBetAmounts()[0];
             }
 
             if (betResults.get(index).getResult().equals(betOn)) {
@@ -131,12 +126,12 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
 
                     return betAmount;
                 } else {
-                    betAmount = BET_AMOUNTS[0];
+                    betAmount = gameConfig.getBetAmounts()[0];
                 }
 
                 return betAmount;
             } else if (index == 0) {
-                betAmount = BET_AMOUNTS[0];
+                betAmount = gameConfig.getBetAmounts()[0];
             }
         }
 
@@ -152,8 +147,8 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
      *       And None of them are BREAK POINT
      *       And the bet prior to these 4 bets (currentIndex - 4) is NOT BREAK POINT then
      *       return the betAmount of the PREVIOUS_BET (based on betOn to decide)
-     * 2. Else if current bet amount (based on betOn to decide) < MAX amount in BET_AMOUNTS
-     *       Find the item in BET_AMOUNTS whose value equals to the give target, return it's next item if exists.
+     * 2. Else if current bet amount (based on betOn to decide) < MAX amount in gameConfig.getBetAmounts()
+     *       Find the item in gameConfig.getBetAmounts() whose value equals to the give target, return it's next item if exists.
      *
      * @param currentBeAmt Current bet amount
      * @param betResults The result list
@@ -174,14 +169,14 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
     }
 
     private double getNextAmtFromDefinedAmtList(double currentBeAmt, SingleResultSummary currBetResult) {
-        if (currBetResult.getAmount() < BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
-            for (int i = 0; i < BET_AMOUNTS.length - 1; i++) {
-                if (BET_AMOUNTS[i] == currentBeAmt) {
-                    return BET_AMOUNTS[i + 1];
+        if (currBetResult.getAmount() < gameConfig.getBetAmounts()[gameConfig.getBetAmounts().length - 1]) {
+            for (int i = 0; i < gameConfig.getBetAmounts().length - 1; i++) {
+                if (gameConfig.getBetAmounts()[i] == currentBeAmt) {
+                    return gameConfig.getBetAmounts()[i + 1];
                 }
             }
         }
-        return BET_AMOUNTS[0];
+        return gameConfig.getBetAmounts()[0];
     }
 
     /**
@@ -237,7 +232,6 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
      * Either currIndex == specifiedIndex, or if counting from the next result of last BREAK_POINT result, the index
      * of result betResults[currIndex] is specifiedIndex
      */
-    @Override
     public boolean isActualIndex(int currIndex, int specifiedIndex, List<SingleBetResult> betResults, ResultEnum betOn) {
         if (currIndex == specifiedIndex) {
             return !hasBreakPointBetween(0, currIndex, betResults, betOn);
@@ -265,7 +259,7 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
      *
      *  If no pairs are found, it returns -1
      *
-     *  If the last found pair is at the start of betResults, returns BET_AMOUNTS[0]
+     *  If the last found pair is at the start of betResults, returns gameConfig.getBetAmounts()[0]
      */
     public double findAmountBy01Group(List<SingleBetResult> betResults, int index, ResultEnum betOn, int currIndexForTrack) {
 //        log.info("Current index : {} - findAmountBy01Group Checking 0 1 group from {}", currIndexForTrack, index);
@@ -283,7 +277,7 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
                     // Continue checking backwards for the pattern
                     if (i - 2 == 0) {
                         // If the last valid pair starts at the beginning of the list
-                        return BET_AMOUNTS[0];
+                        return gameConfig.getBetAmounts()[0];
                     }
                 } else {// No more valid pairs, return the item before the last valid pair
                     return betResults.get(i - 1).getSummaryByBetOn(betOn).getAmount();
@@ -295,7 +289,7 @@ public class BetCalculatorImplA extends BaseBetCalculator implements BetCalculat
         }
 
         // Handle the case where the list is exactly right to end on a valid pair check
-        return BET_AMOUNTS[0];
+        return gameConfig.getBetAmounts()[0];
     }
 
     private boolean isWon(ResultEnum winner, ResultEnum betOn) {

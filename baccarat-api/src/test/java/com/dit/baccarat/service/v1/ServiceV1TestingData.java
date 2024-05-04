@@ -1,12 +1,12 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v1;
 
-import com.dit.baccarat.dto.ResultEnum;
+import com.dit.baccarat.comm.ResultEnum;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class ImplATestHelper {
+public class ServiceV1TestingData {
 
     public static final List<ResultEnum> TEST_WINNERS_1 = new ArrayList<>(Arrays.asList(
             ResultEnum.PLAYER,
@@ -129,24 +129,24 @@ public class ImplATestHelper {
                                                                                              ));
 
     public static final List<Double> TEST_CONSEQUENT_WINS_VALUES = new ArrayList(Arrays.asList(
-            10,
-            12,
-            12, 14,
-            14,
-            14, 16,
-            16, 16, 16,
-            16, 18,
-            18, 18, 18, 18, 18, 18,
-            18, 21,
-            21,
-            21,
-            24,
-            24,
-            21, 21,
-            21, 24, 24, 21, 21,
-            21,
-            21,
-            24
+            10.0,
+            12.0,
+            12.0, 14.0,
+            14.0,
+            14.0, 16.0,
+            16.0, 16.0, 16.0,
+            16.0, 18.0,
+            18.0, 18.0, 18.0, 18.0, 18.0, 18.0,
+            18.0, 21.0,
+            21.0,
+            21.0,
+            24.0,
+            24.0,
+            21.0, 21.0,
+            21.0, 24.0, 24.0, 21.0, 21.0,
+            21.0,
+            21.0,
+            24.0
     ));
 
     /**
@@ -168,15 +168,15 @@ public class ImplATestHelper {
     ));
 
     public static final List<Double> TEST_CONSEQUENT_WINS_AT_BEGINNING_VALUES = new ArrayList(Arrays.asList(
-            10, 10,
-            10, 12, 12,
-            10,
-            10, 12, 12, 10
+            10.0, 10.0,
+            10.0, 12.0, 12.0,
+            10.0,
+            10.0, 12.0, 12.0, 10.0
     ));
 
     /**
      * Testing consequent 3 or more WINs at the beginning bets, which goes back BEYOND the 1st bet.
-     * E.g. For betting on PLAYER. Testing the last row of column #12, and the 1st row of #13
+     * E.g. For betting on PLAYER. Testing the last row of column #12.0, and the 1st row of #13
      *
      * #1   #2   #3   #4   #5   #6   #7   #8   #9   #10  #11  #12  #13
      * 0    1    0    1    0    1    0    1    0    1    0    1    0
@@ -202,19 +202,19 @@ public class ImplATestHelper {
     ));
 
     public static final List<Double> TEST_CONSEQUENT_WINS_01_GROUP_VALUES = new ArrayList(Arrays.asList(
-            10, 10, 10,
-            10, 12, 12,
-            10,   // index = 6
-            10, 12, 12, 10,     // index = 10
-            10, 10, 10,
-            10,
-            12,   // index = 15
-            12,
-            10,
-            10,
-            10, 10, 10,         // index = 21
-            10, 12, 12, 10,     // index = 25
-            12
+            10.0, 10.0, 10.0,
+            10.0, 12.0, 12.0,
+            10.0,   // index = 6
+            10.0, 12.0, 12.0, 10.0,     // index = 10
+            10.0, 10.0, 10.0,
+            10.0,
+            12.0,   // index = 15
+            12.0,
+            10.0,
+            10.0,
+            10.0, 10.0, 10.0,         // index = 21
+            10.0, 12.0, 12.0, 10.0,     // index = 25
+            12.0
     ));
 
 }

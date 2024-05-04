@@ -1,20 +1,19 @@
 package com.dit.baccarat.web.controller;
 
-import com.dit.baccarat.comm.Constants;
-import com.dit.baccarat.dto.GameParameter;
-import com.dit.baccarat.dto.GameResult;
-import com.dit.baccarat.service.BaccaratService;
+import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.v3.GameParameterV3;
+import com.dit.baccarat.dto.comm.GameResult;
+import com.dit.baccarat.service.v1.BaccaratServiceV1;
+import com.dit.baccarat.service.v2.BaccaratServiceV2;
+import com.dit.baccarat.service.v3.BaccaratServiceV3;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import static com.dit.baccarat.comm.Constants.DEFAULT_SHOES;
 
 @Slf4j
 @CrossOrigin
@@ -23,13 +22,32 @@ import static com.dit.baccarat.comm.Constants.DEFAULT_SHOES;
 @RequestMapping("/api")
 public class BaccaratController {
 
-    private final BaccaratService baccaratService;
+    private final BaccaratServiceV1 baccaratServiceV1;
+    private final BaccaratServiceV2 baccaratServiceV2;
+    private final BaccaratServiceV3 baccaratServiceV3;
 
-    @PostMapping("/baccarat/play")
-    public ResponseEntity<GameResult> dealCards(@RequestBody GameParameter gameParameter) {
+    @PostMapping("/v1/baccarat/play")
+    public ResponseEntity<GameResult> dealCardsV1(@RequestBody GameParameter GameParameter) {
         log.info("Starting Baccarat Game ... ...");
 
-        GameResult result = baccaratService.play(gameParameter);
+        GameResult result = baccaratServiceV1.play(GameParameter);
         return ResponseEntity.ok(result);
     }
+
+    @PostMapping("/v2/baccarat/play")
+    public ResponseEntity<GameResult> dealCardsV2(@RequestBody GameParameter GameParameter) {
+        log.info("Starting Baccarat Game ... ...");
+
+        GameResult result = baccaratServiceV2.play(GameParameter);
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/v3/baccarat/play")
+    public ResponseEntity<GameResult> dealCardsV3(@RequestBody GameParameterV3 GameParameter) {
+        log.info("Starting Baccarat Game ... ...");
+
+        GameResult result = baccaratServiceV3.play(GameParameter);
+        return ResponseEntity.ok(result);
+    }
+
 }

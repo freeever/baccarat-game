@@ -1,13 +1,12 @@
 package com.dit.baccarat.service;
 
-import com.dit.baccarat.comm.Constants;
-import com.dit.baccarat.dto.Card;
-import com.dit.baccarat.dto.GameParameter;
-import com.dit.baccarat.dto.GameResult;
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.dto.SingleResultSummary;
-import lombok.RequiredArgsConstructor;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.config.GameConfig;
+import com.dit.baccarat.dto.comm.Card;
+import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.GameResult;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.dto.comm.SingleResultSummary;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -15,24 +14,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static com.dit.baccarat.comm.Constants.DEFAULT_LOOSE_BALANCE_TO_BREAK;
-import static com.dit.baccarat.comm.Constants.DEFAULT_LOSTS_TO_STOP_INCREASE;
-import static com.dit.baccarat.comm.Constants.DEFAULT_SHOES;
-import static com.dit.baccarat.comm.Constants.DEFAULT_WINS_TO_INCREASE;
-import static com.dit.baccarat.comm.Constants.DEFAULT_WIN_BALANCE_TO_BREAK;
-import static com.dit.baccarat.comm.Constants.DEFAULT_WIN_LOOSE_PAIR_TO_BREAK;
-
 @Slf4j
 @Service
-@RequiredArgsConstructor
-public class BaccaratService {
+public abstract class BaseBaccaratService<T extends GameParameter> {
 
-    private static final int CARDS_TO_DISCARD = 10;
+    protected abstract BaseBetCalculatorService getBetCalculatorService();
+    protected abstract GameConfig getGameConfig();
 
-    private final BetCalculator betCalculator;
-
-    public GameResult play(GameParameter gameParameter) {
+    public GameResult play(T gameParameter) {
         log.trace("Playing Baccarat Game ... ...");
+        preProcessParameter(gameParameter);
         GameResult gameResult = new GameResult();
 
         List<SingleBetResult> betResults = new ArrayList<>();
@@ -42,36 +33,10 @@ public class BaccaratService {
         }
 
         // calculate bets amount
-        List<SingleBetResult> completedResults = betCalculator.calculateResult(betResults, gameParameter);
+        List<SingleBetResult> completedResults = getBetCalculatorService().calculateResult(betResults, gameParameter);
         gameResult.setBetResults(completedResults);
 
         return gameResult;
-    }
-
-    private void preProcessParameter(GameParameter gameParameter) {
-        if (gameParameter.getNumberOfShoes() <= 0) {
-            gameParameter.setNumberOfShoes(DEFAULT_SHOES);
-        }
-
-        if (gameParameter.getWinsToIncrease() <= 0) {
-            gameParameter.setWinsToIncrease(DEFAULT_WINS_TO_INCREASE);
-        }
-
-        if (gameParameter.getLostsToStopIncrease() <= 0) {
-            gameParameter.setLostsToStopIncrease(DEFAULT_LOSTS_TO_STOP_INCREASE);
-        }
-
-        if (gameParameter.getWinLostPairsTOBreak() <= 0) {
-            gameParameter.setWinLostPairsTOBreak(DEFAULT_WIN_LOOSE_PAIR_TO_BREAK);
-        }
-
-        if (gameParameter.getWinBalanceToBreak() <= 0) {
-            gameParameter.setWinBalanceToBreak(DEFAULT_WIN_BALANCE_TO_BREAK);
-        }
-
-        if (gameParameter.getLooseBalanceToBreak() <= 0) {
-            gameParameter.setLooseBalanceToBreak(DEFAULT_LOOSE_BALANCE_TO_BREAK);
-        }
     }
 
     /**
@@ -83,7 +48,7 @@ public class BaccaratService {
 
         List<Card> shoe = initializeDeckForOneShoe();
 
-        while (shoe.size() >= CARDS_TO_DISCARD) { // Ensure there are enough cards for one more bet
+        while (shoe.size() >= getGameConfig().getCardsToDiscard()) { // Ensure there are enough cards for one more bet
             List<Card> playerHand = new ArrayList<>();
             List<Card> bankerHand = new ArrayList<>();
             playerHand.add(dealHand(shoe));
@@ -134,6 +99,12 @@ public class BaccaratService {
         return results;
     }
 
+    protected void preProcessParameter(T gameParameter) {
+        if (gameParameter.getNumberOfShoes() <= 0) {
+            gameParameter.setNumberOfShoes(getGameConfig().getShoesPerPlay());
+        }
+    }
+
     private boolean shouldBankerDraw(int bankerScore, int playerScore, Card playerThirdCard, List<Card> deck) {
         if (deck.isEmpty()) { // Ensure there is at least one card to draw
             return false;
@@ -171,7 +142,7 @@ public class BaccaratService {
         String[] ranks = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
         List<Card> deck = new ArrayList<>();
 
-        for (int i = 0; i < Constants.DECKS_PER_SHOE; i++) {
+        for (int i = 0; i < getGameConfig().getDecksPerShoe(); i++) {
             for (String suit : suits) {
                 for (String rank : ranks) {
                     deck.add(new Card(suit, rank));

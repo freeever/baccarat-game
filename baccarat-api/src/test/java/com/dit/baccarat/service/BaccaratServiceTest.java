@@ -1,8 +1,11 @@
 package com.dit.baccarat.service;
 
-import com.dit.baccarat.dto.GameParameter;
-import com.dit.baccarat.dto.GameResult;
-import com.dit.baccarat.dto.ResultEnum;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.dto.comm.GameResult;
+import com.dit.baccarat.dto.comm.v3.GameParameterV3;
+import com.dit.baccarat.service.v1.BaccaratServiceV1;
+import com.dit.baccarat.service.v2.BaccaratServiceV2;
+import com.dit.baccarat.service.v3.BaccaratServiceV3;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,11 +23,21 @@ import static com.dit.baccarat.service.TestConstants.YEARS_TO_PLAY;
 @SpringBootTest
 public class BaccaratServiceTest {
 
-    private final BaccaratService baccaratService;
+    private final BaccaratServiceV1 baccaratServiceV1;
+    private final BaccaratServiceV2 baccaratServiceV2;
+    private final BaccaratServiceV3 baccaratServiceV3;
 
     @Autowired
-    public BaccaratServiceTest(BaccaratService baccaratService) {
-        this.baccaratService = baccaratService;
+    public BaccaratServiceTest(BaccaratServiceV1 baccaratServiceV1,
+                               BaccaratServiceV2 baccaratServiceV2,
+                               BaccaratServiceV3 baccaratServiceV3) {
+        this.baccaratServiceV1 = baccaratServiceV1;
+        this.baccaratServiceV2 = baccaratServiceV2;
+        this.baccaratServiceV3 = baccaratServiceV3;
+    }
+
+    private BaseBaccaratService getBaccaratService() {
+        return this.baccaratServiceV3;
     }
 
     /**
@@ -87,7 +100,7 @@ public class BaccaratServiceTest {
 
         for (int day = 0; day < DAYS_PER_MONTH; day++) {
 
-            GameResult gameResult = baccaratService.play(getGameParameter());
+            GameResult gameResult = getBaccaratService().play(getGameParameter());
             double balance = betOn.equals(ResultEnum.PLAYER) ? gameResult.getPlayerBalance() : gameResult.getBankerBalance();
             if (balance > 0) {
                 ++monthlyWinTimes;
@@ -106,19 +119,15 @@ public class BaccaratServiceTest {
         return yearlyBalance;
     }
 
-    private GameParameter getGameParameter() {
-        return GameParameter.builder()
+    private GameParameterV3 getGameParameter() {
+        return GameParameterV3.builder()
                 .numberOfShoes(SHOES_PER_DAY)
                 .winsToIncrease(2)
-                .lostsToStopIncrease(2)
+                .loosesToStopIncrease(2)
                 .winBalanceToBreak(50)
-                .lostsToStopIncrease(-100)
-                .winLostPairsTOBreak(10)
+                .loosesToStopIncrease(-100)
+                .winLoosePairsTOBreak(10)
                 .build();
-    }
-
-    @Test
-    public void testPlay_Extream() {
     }
 
 }

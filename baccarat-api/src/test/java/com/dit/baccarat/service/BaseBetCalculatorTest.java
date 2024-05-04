@@ -1,19 +1,19 @@
 package com.dit.baccarat.service;
 
-import com.dit.baccarat.dto.GameParameter;
+import com.dit.baccarat.dto.comm.v3.GameParameterV3;
 
 import static com.dit.baccarat.service.TestConstants.SHOES_PER_DAY;
 
 public class BaseBetCalculatorTest {
 
-    protected GameParameter getGameParameter() {
-        return GameParameter.builder()
+    protected GameParameterV3 getGameParameter() {
+        return GameParameterV3.builder()
                 .numberOfShoes(SHOES_PER_DAY)
                 .winsToIncrease(3)
-                .lostsToStopIncrease(3)
+                .loosesToStopIncrease(3)
                 .winBalanceToBreak(50)
                 .looseBalanceToBreak(-100)
-                .winLostPairsTOBreak(10)
+                .winLoosePairsTOBreak(10)
                 .build();
     }
 }

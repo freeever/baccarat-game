@@ -1,4 +1,4 @@
-package com.dit.baccarat.dto;
+package com.dit.baccarat.dto.comm;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

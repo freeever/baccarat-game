@@ -1,5 +1,6 @@
-package com.dit.baccarat.dto;
+package com.dit.baccarat.dto.comm;
 
+import com.dit.baccarat.comm.ResultEnum;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;

@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class BaccaratService {
-  private apiUrl = 'http://localhost:8080/api/baccarat/play';
+  private apiUrl = 'http://localhost:8080/api/v1/baccarat/play';
 
   constructor(private http: HttpClient) { }
 

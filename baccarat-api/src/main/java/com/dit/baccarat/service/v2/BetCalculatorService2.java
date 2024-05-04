@@ -1,11 +1,12 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v2;
 
-import com.dit.baccarat.dto.GameParameter;
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.dto.SingleResultSummary;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.config.GameConfig;
+import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.dto.comm.SingleResultSummary;
+import com.dit.baccarat.service.BaseBetCalculatorService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -24,12 +25,17 @@ import java.util.Optional;
  *     which is 12.
  */
 @Slf4j
-@Profile("impl_b")
 @Service
-public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculator {
+public class BetCalculatorService2 extends BaseBetCalculatorService<GameParameter> {
+
+    public BetCalculatorService2(GameConfig gameConfig) {
+        super(gameConfig);
+    }
     
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameter gameParameter) {
+        log.info("BetCalculatorService V2 :: calculateResult");
+
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
         calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, 0.0, Optional.empty());
@@ -49,14 +55,13 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
      * @param previousBreakBalance balance when this method is called
      * @param optionalStartIndex index of the bet to start with. NOT USED for impl-b
      */
-    @Override
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
                                  GameParameter gameParameter, ResultEnum betOn, double previousBreakBalance,
                                  Optional<Integer> optionalStartIndex) {
         // Set amount for the 1st result
         SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
-        firstResult.setAmount(BET_AMOUNTS[0]);
-        firstResult.setCurrentBalance(previousBreakBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
+        firstResult.setAmount(gameConfig.getBetAmounts()[0]);
+        firstResult.setCurrentBalance(previousBreakBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, gameConfig.getBetAmounts()[0]));
 
         int brokenIndex = -1;
         double balanceOnBroken = 0;
@@ -69,7 +74,7 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
             nextResult.setCurrentBalance(currResult.getCurrentBalance() +
                     calcAmountByBetOn(betResults.get(i + 1).getResult(), betOn, nextAmount));
 
-            if (nextAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
+            if (nextAmount == gameConfig.getBetAmounts()[gameConfig.getBetAmounts().length - 1]) {
                 nextResult.setBreakPoint(true);
                 brokenIndex = i + 1;
                 balanceOnBroken = nextResult.getCurrentBalance();
@@ -153,11 +158,4 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
 
         return currAmount;
     }
-
-    @Override
-    public boolean isActualIndex(int currIndex, int specifiedIndex, List<SingleBetResult> betResults, ResultEnum betOn) {
-        // TBD base on whether continue to bet when the bet is broken
-        return false;
-    }
-
 }

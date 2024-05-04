@@ -23,9 +23,9 @@ export class BaccaratGameComponent {
   play(): void {
     const data = {
       numberOfShoes: 10,
-      winsToIncrease: 1,
-      lostsToStopIncrease: 1,
-      winLostPairsTOBreak: 15,
+      winsToIncrease: 2,
+      lostsToStopIncrease: 2,
+      winLostPairsTOBreak: 10,
       winBalanceToBreak: 5000000000,
       looseBalanceToBreak: -10000000000
     };

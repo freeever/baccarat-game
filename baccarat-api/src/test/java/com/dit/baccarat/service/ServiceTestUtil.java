@@ -1,8 +1,8 @@
 package com.dit.baccarat.service;
 
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.dto.SingleResultSummary;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.dto.comm.SingleResultSummary;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Slf4j
-public class ServiceTestHelper {
+public class ServiceTestUtil {
 
     public static List<SingleBetResult> initializeBetResults(List<ResultEnum> resultEnums) {
         return IntStream.range(0, resultEnums.size())

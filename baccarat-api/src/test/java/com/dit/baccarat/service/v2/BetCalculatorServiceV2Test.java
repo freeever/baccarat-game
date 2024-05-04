@@ -1,7 +1,9 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v2;
 
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.service.BaseBetCalculatorTest;
+import com.dit.baccarat.service.ServiceTestUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,19 +15,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static com.dit.baccarat.service.ImplBTestHelper.TEST_MANUAL_1;
-import static com.dit.baccarat.service.ImplBTestHelper.TEST_MANUAL_1_VALUES;
+import static com.dit.baccarat.service.v2.ServieV2TestingData.TEST_MANUAL_1;
+import static com.dit.baccarat.service.v2.ServieV2TestingData.TEST_MANUAL_1_VALUES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Slf4j
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
-public class BetCalculatorImplBTest extends BaseBetCalculatorTest{
+public class BetCalculatorServiceV2Test extends BaseBetCalculatorTest {
 
-    private final BetCalculator betCalculator;
+    private final BetCalculatorService2 betCalculator;
 
     @Autowired
-    public BetCalculatorImplBTest(BetCalculator betCalculator) {
+    public BetCalculatorServiceV2Test(BetCalculatorService2 betCalculator) {
         this.betCalculator = betCalculator;
     }
 
@@ -35,15 +37,15 @@ public class BetCalculatorImplBTest extends BaseBetCalculatorTest{
     }
 
     private void testResultsUponAmount(List<ResultEnum> results, List<Double> expectedAmounts, ResultEnum betOn) {
-        List<SingleBetResult> betResults = ServiceTestHelper.initializeBetResults(results);
+        List<SingleBetResult> betResults = ServiceTestUtil.initializeBetResults(results);
         assertEquals(results.size(), betResults.size());
         assertEquals(expectedAmounts.size(), betResults.size());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
         betCalculator.calculateByBetOn(betResults, completedResults, getGameParameter(), betOn, 0.0, Optional.empty());
         log.info("*********************** Printing Bet Results ***************************");
-        ServiceTestHelper.printResultsByBetOn(completedResults, betOn);
+        ServiceTestUtil.printResultsByBetOn(completedResults, betOn);
 
-        ServiceTestHelper.validateResultAmount(completedResults, expectedAmounts);
+        ServiceTestUtil.validateResultAmount(completedResults, expectedAmounts);
     }
 }

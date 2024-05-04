@@ -1,8 +1,8 @@
 package com.dit.baccarat.sandbox;
 
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.service.BaccaratService;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.service.v1.BaccaratServiceV1;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ public class ProofOfConceptService {
     private final static String PLAYER_WIN = "1";
     private final static String BANKER_WIN = "0";
 
-    private final BaccaratService baccaratService;
+    private final BaccaratServiceV1 baccaratServiceV1;
 
     public BaccaratStatistic summarizeBaccaratBets(int numberOfShoes) {
 
@@ -27,7 +27,7 @@ public class ProofOfConceptService {
         long totalBets = 0l;
 
         for (int i = 0; i < numberOfShoes; i++) {
-            List<SingleBetResult> bets = baccaratService.dealCards(i + 1);
+            List<SingleBetResult> bets = baccaratServiceV1.dealCards(i + 1);
             totalBets += bets.size();
 //            log.info("Number of bets: {}", bets.size());
 //            for (SingleBetResult sbr : bets) {

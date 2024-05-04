@@ -1,12 +1,12 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v2;
 
-import com.dit.baccarat.dto.ResultEnum;
+import com.dit.baccarat.comm.ResultEnum;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class ImplBTestHelper {
+public class ServieV2TestingData {
 
     public static final List<ResultEnum> TEST_MANUAL_1 = new ArrayList<>(Arrays.asList(
             ResultEnum.PLAYER,

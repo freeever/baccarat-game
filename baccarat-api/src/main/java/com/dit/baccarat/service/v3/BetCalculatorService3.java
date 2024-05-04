@@ -1,18 +1,18 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v3;
 
 import com.dit.baccarat.comm.BreakReasonEnum;
-import com.dit.baccarat.dto.GameParameter;
-import com.dit.baccarat.dto.ResultEnum;
-import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.dto.SingleResultSummary;
+import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.config.GameConfig;
+import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.dto.comm.SingleResultSummary;
+import com.dit.baccarat.dto.comm.v3.GameParameterV3;
+import com.dit.baccarat.service.BaseBetCalculatorService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Implementation B
@@ -27,18 +27,23 @@ import java.util.Optional;
  *   - Restart upon every break
  */
 @Slf4j
-@Profile("impl_c")
 @Service
-public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculator {
+public class BetCalculatorService3 extends BaseBetCalculatorService<GameParameterV3> {
+
+    public BetCalculatorService3(GameConfig gameConfig) {
+        super(gameConfig);
+    }
     
     @Override
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameter gameParameter) {
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameterV3 gameParameter3) {
+        log.trace("BetCalculatorService V3 :: calculateResult");
+
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, 0.0, Optional.empty());
+        calculateByBetOn(oriResults, playerCompleted, gameParameter3, ResultEnum.PLAYER, 0.0);
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, 0.0, Optional.empty());
+        calculateByBetOn(playerCompleted, completedResults, gameParameter3, ResultEnum.BANKER, 0.0);
 
         return completedResults;
     }
@@ -47,20 +52,18 @@ public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculat
      * Calculate data for each bet, such as bet amount, balance after each bet, if is broke, etc.
      * @param betResults List of initialized bet results, which do not have bet amount, balance, etc.
      * @param completedResults the calculated results moved from betResults
-     * @param gameParameter game parameters
+     * @param gameParameter3 game parameters
      * @param betOn Banker or Player
      * @param previousBreakBalance balance when this method is called
-     * @param optionalStartIndex index of the bet to start with. NOT USED for impl-b
      */
-    @Override
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 GameParameter gameParameter, ResultEnum betOn, double previousBreakBalance,
-                                 Optional<Integer> optionalStartIndex) {
+                                 GameParameterV3 gameParameter3, ResultEnum betOn, double previousBreakBalance) {
 
         // Set amount for the 1st result
         SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
-        firstResult.setAmount(BET_AMOUNTS[0]);
-        firstResult.setCurrentBalance(previousBreakBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
+        firstResult.setAmount(gameConfig.getBetAmounts()[0]);
+        firstResult.setCurrentBalance(previousBreakBalance
+                + calcAmountByBetOn(betResults.get(0).getResult(), betOn, gameConfig.getBetAmounts()[0]));
 
         int numOfWins = firstResult.isBetWon() ? 1 : 0;
         int numOfLooses = firstResult.isBetWon() ? 0 : 1;
@@ -74,14 +77,14 @@ public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculat
             numOfWins += nextResult.isBetWon() ? 1 : 0;
             numOfLooses += nextResult.isBetWon() ? 0 : 1;
 
-            double nextAmount = getNextAmount(betResults, gameParameter, i, currResult);
+            double nextAmount = getNextAmount(betResults, gameParameter3, i, currResult);
 
             nextResult.setAmount(nextAmount);
             nextResult.setCurrentBalance(currResult.getCurrentBalance() +
                     calcAmountByBetOn(betResults.get(i + 1).getResult(), betOn, nextAmount));
 
             List<String> breakReasons = checkBreak(
-                    gameParameter, previousBreakBalance, numOfWins, numOfLooses, nextResult, nextAmount);
+                    gameParameter3, previousBreakBalance, numOfWins, numOfLooses, nextResult, nextAmount);
             if (!breakReasons.isEmpty()) {
                 nextResult.setBreakPoint(true);
                 brokenIndex = i + 1;
@@ -101,28 +104,28 @@ public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculat
         }
 
         if (!CollectionUtils.isEmpty(betResults)) {
-            calculateByBetOn(betResults, completedResults, gameParameter, betOn, previousBreakBalance, Optional.empty());
+            calculateByBetOn(betResults, completedResults, gameParameter3, betOn, previousBreakBalance);
         }
     }
 
-    private static List<String> checkBreak(GameParameter gameParameter, double previousBreakBalance,
-                                           int numOfWins, int numOfLooses, SingleResultSummary nextResult,
-                                           double nextAmount) {
+    private List<String> checkBreak(GameParameterV3 gameParameter3, double previousBreakBalance,
+                                    int numOfWins, int numOfLooses, SingleResultSummary nextResult,
+                                    double nextAmount) {
         List<String> breakReasons = new ArrayList<>();
         if (nextResult.isBetWon()) {
             return breakReasons;
         }
 
-        if (nextAmount == BET_AMOUNTS[BET_AMOUNTS.length - 1]) {
+        if (nextAmount == gameConfig.getBetAmounts()[gameConfig.getBetAmounts().length - 1]) {
             breakReasons.add(BreakReasonEnum.REACHED_BREAK_AMOUNT.getCode());
         }
 
-        if (nextResult.getCurrentBalance() - previousBreakBalance >= gameParameter.getWinBalanceToBreak()
-                || nextResult.getCurrentBalance() - previousBreakBalance <= gameParameter.getLooseBalanceToBreak()) {
+        if (nextResult.getCurrentBalance() - previousBreakBalance >= gameParameter3.getWinBalanceToBreak()
+                || nextResult.getCurrentBalance() - previousBreakBalance <= gameParameter3.getLooseBalanceToBreak()) {
             breakReasons.add(BreakReasonEnum.REACHED_BREAK_BALANCE.getCode());
         }
 
-        if (numOfWins >= gameParameter.getWinLostPairsTOBreak() && numOfLooses >= gameParameter.getWinLostPairsTOBreak()) {
+        if (numOfWins >= gameParameter3.getWinLoosePairsTOBreak() && numOfLooses >= gameParameter3.getWinLoosePairsTOBreak()) {
             breakReasons.add(BreakReasonEnum.REACHED_MAX_WIN_LOOSE_PAIRS.getCode());
         }
 
@@ -133,7 +136,7 @@ public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculat
      * Calculate the bet amount for the next bet
      * @return the bet amount for the next bet
      */
-    private double getNextAmount(List<SingleBetResult> betResults, GameParameter param, int i, SingleResultSummary currResult) {
+    private double getNextAmount(List<SingleBetResult> betResults, GameParameterV3 param, int i, SingleResultSummary currResult) {
         double nextAmount;
         if (currResult.isBetWon()) {
             if (isSameResultsByBackwardsOffset(betResults, i, param.getWinsToIncrease())) {
@@ -142,7 +145,7 @@ public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculat
                 nextAmount = currResult.getAmount();
             }
         } else {
-            if (isSameResultsByBackwardsOffset(betResults, i, param.getLostsToStopIncrease())) {
+            if (isSameResultsByBackwardsOffset(betResults, i, param.getLoosesToStopIncrease())) {
                 nextAmount = currResult.getAmount();
             } else {
                 nextAmount = findNextAmountByOffset(currResult.getAmount(), 1);
@@ -174,12 +177,6 @@ public class BetCalculatorImplC extends BaseBetCalculator implements BetCalculat
         }
 
         return true;
-    }
-
-    @Override
-    public boolean isActualIndex(int currIndex, int specifiedIndex, List<SingleBetResult> betResults, ResultEnum betOn) {
-        // TBD base on whether continue to bet when the bet is broken
-        return false;
     }
 
 }
