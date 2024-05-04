@@ -20,8 +20,8 @@ public class ServiceTestHelper {
                 .mapToObj(index -> SingleBetResult.builder()
                         .index(index + 1)
                         .result(resultEnums.get(index))
-                        .betOnPlayer(new SingleResultSummary())
-                        .betOnBanker(new SingleResultSummary())
+                        .betOnPlayer(new SingleResultSummary(resultEnums.get(index).equals(ResultEnum.PLAYER) ? true : false))
+                        .betOnBanker(new SingleResultSummary(resultEnums.get(index).equals(ResultEnum.BANKER) ? true : false))
                         .build())
                 .collect(Collectors.toList());
     }
@@ -33,7 +33,8 @@ public class ServiceTestHelper {
         }
 
         StringBuilder sb = new StringBuilder(betResults.get(0).getIndex() + " ==== "
-                + betResults.get(0).getResult() + " == ");
+                + betResults.get(0).getResult())
+                .append(betOn.equals(betResults.get(0).getResult()) ? " - 1 -" : " - 0 -");
         SingleBetResult previousResult = betResults.get(0);
 
         for (SingleBetResult singleBetResult : betResults) {
@@ -47,7 +48,8 @@ public class ServiceTestHelper {
 //                        .append(previousResult.getBetOnPlayer().getCurrentBalance());
                 log.info(sb.toString());
                 sb = new StringBuilder(singleBetResult.getIndex() + " ==== ")
-                        .append(singleBetResult.getResult()).append(" :: ").append(" ")
+                        .append(singleBetResult.getResult())
+                        .append(betOn.equals(singleBetResult.getResult()) ? " - 1 - " : " - 0 - ")
                         .append(playerResult.getAmount()).append(" ");
             }
 

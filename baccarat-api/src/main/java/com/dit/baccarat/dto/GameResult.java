@@ -64,4 +64,12 @@ public class GameResult {
         return (int)betResults.get(betResults.size() - 1).getBetOnBanker().getCurrentBalance();
     }
 
+    public long getNumberOfPlayerWins() {
+        return betResults.stream().filter(result -> result.getSummaryByBetOn(ResultEnum.PLAYER).isBetWon()).count();
+    }
+
+    public long getNumberOfBankerWins() {
+        return betResults.stream().filter(result -> result.getSummaryByBetOn(ResultEnum.BANKER).isBetWon()).count();
+    }
+
 }

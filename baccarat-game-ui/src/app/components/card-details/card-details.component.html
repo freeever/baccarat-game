@@ -38,9 +38,23 @@
             <td>
               {{ result.result === 'BANKER' ? 'Banker' : result.result === 'PLAYER' ? 'Player' : 'TIE' }}
             </td>
-            <td [ngClass]="getPlayerStyle(result)">{{ result.betOnPlayer.amount }} - {{ roundUp(result.betOnPlayer.currentBalance) }}</td>
-            <td [ngClass]="getBankerStyle(result)">{{ result.betOnBanker.amount }} - {{ roundUp(result.betOnBanker.currentBalance) }}</td>
-    </tr>
+            <td [ngClass]="getPlayerStyle(result)">
+              {{ result.betOnPlayer.amount }} - {{ roundUp(result.betOnPlayer.currentBalance) }}
+              <ng-container *ngIf="result.betOnPlayer.breakPoint === true">
+                <div *ngFor="let breakReason of result.betOnPlayer.breakReasons">
+                    - {{breakReason}} -
+                </div>
+              </ng-container>
+            </td>
+            <td [ngClass]="getBankerStyle(result)">
+              {{ result.betOnBanker.amount }} - {{ roundUp(result.betOnBanker.currentBalance) }}
+              <ng-container *ngIf="result.betOnBanker.breakPoint === true">
+                <div *ngFor="let breakReason of result.betOnBanker.breakReasons">
+                    - {{breakReason}} -
+                </div>
+              </ng-container>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>

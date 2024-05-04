@@ -2,6 +2,7 @@ package com.dit.baccarat.service;
 
 import com.dit.baccarat.comm.Constants;
 import com.dit.baccarat.dto.Card;
+import com.dit.baccarat.dto.GameParameter;
 import com.dit.baccarat.dto.GameResult;
 import com.dit.baccarat.dto.ResultEnum;
 import com.dit.baccarat.dto.SingleBetResult;
@@ -14,6 +15,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static com.dit.baccarat.comm.Constants.DEFAULT_LOOSE_BALANCE_TO_BREAK;
+import static com.dit.baccarat.comm.Constants.DEFAULT_LOSTS_TO_STOP_INCREASE;
+import static com.dit.baccarat.comm.Constants.DEFAULT_SHOES;
+import static com.dit.baccarat.comm.Constants.DEFAULT_WINS_TO_INCREASE;
+import static com.dit.baccarat.comm.Constants.DEFAULT_WIN_BALANCE_TO_BREAK;
+import static com.dit.baccarat.comm.Constants.DEFAULT_WIN_LOOSE_PAIR_TO_BREAK;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -23,21 +31,47 @@ public class BaccaratService {
 
     private final BetCalculator betCalculator;
 
-    public GameResult play(int numberOfShoes) {
+    public GameResult play(GameParameter gameParameter) {
         log.trace("Playing Baccarat Game ... ...");
         GameResult gameResult = new GameResult();
 
         List<SingleBetResult> betResults = new ArrayList<>();
-        for (int i = 0; i < numberOfShoes; i++) {
+        for (int i = 0; i < gameParameter.getNumberOfShoes(); i++) {
             // Deal 8 decks of cards in the current shoe
             betResults.addAll(dealCards(i + 1));
         }
 
         // calculate bets amount
-        List<SingleBetResult> completedResults = betCalculator.calculateResult(betResults);
+        List<SingleBetResult> completedResults = betCalculator.calculateResult(betResults, gameParameter);
         gameResult.setBetResults(completedResults);
 
         return gameResult;
+    }
+
+    private void preProcessParameter(GameParameter gameParameter) {
+        if (gameParameter.getNumberOfShoes() <= 0) {
+            gameParameter.setNumberOfShoes(DEFAULT_SHOES);
+        }
+
+        if (gameParameter.getWinsToIncrease() <= 0) {
+            gameParameter.setWinsToIncrease(DEFAULT_WINS_TO_INCREASE);
+        }
+
+        if (gameParameter.getLostsToStopIncrease() <= 0) {
+            gameParameter.setLostsToStopIncrease(DEFAULT_LOSTS_TO_STOP_INCREASE);
+        }
+
+        if (gameParameter.getWinLostPairsTOBreak() <= 0) {
+            gameParameter.setWinLostPairsTOBreak(DEFAULT_WIN_LOOSE_PAIR_TO_BREAK);
+        }
+
+        if (gameParameter.getWinBalanceToBreak() <= 0) {
+            gameParameter.setWinBalanceToBreak(DEFAULT_WIN_BALANCE_TO_BREAK);
+        }
+
+        if (gameParameter.getLooseBalanceToBreak() <= 0) {
+            gameParameter.setLooseBalanceToBreak(DEFAULT_LOOSE_BALANCE_TO_BREAK);
+        }
     }
 
     /**

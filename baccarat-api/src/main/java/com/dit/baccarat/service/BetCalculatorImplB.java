@@ -1,5 +1,6 @@
 package com.dit.baccarat.service;
 
+import com.dit.baccarat.dto.GameParameter;
 import com.dit.baccarat.dto.ResultEnum;
 import com.dit.baccarat.dto.SingleBetResult;
 import com.dit.baccarat.dto.SingleResultSummary;
@@ -9,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,13 +29,13 @@ import java.util.Optional;
 public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculator {
     
     @Override
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults) {
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameter gameParameter) {
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, ResultEnum.PLAYER, 0.0, Optional.empty());
+        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, 0.0, Optional.empty());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, ResultEnum.BANKER, 0.0, Optional.empty());
+        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, 0.0, Optional.empty());
 
         return completedResults;
     }
@@ -44,18 +44,19 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
      * Calculate data for each bet, such as bet amount, balance after each bet, if is broke, etc.
      * @param betResults List of initialized bet results, which do not have bet amount, balance, etc.
      * @param completedResults the calculated results moved from betResults
+     * @param gameParameter game parameters
      * @param betOn Banker or Player
-     * @param currentBalance balance when this method is called
+     * @param previousBreakBalance balance when this method is called
      * @param optionalStartIndex index of the bet to start with. NOT USED for impl-b
      */
     @Override
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 ResultEnum betOn, double currentBalance,
+                                 GameParameter gameParameter, ResultEnum betOn, double previousBreakBalance,
                                  Optional<Integer> optionalStartIndex) {
         // Set amount for the 1st result
         SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
         firstResult.setAmount(BET_AMOUNTS[0]);
-        firstResult.setCurrentBalance(currentBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
+        firstResult.setCurrentBalance(previousBreakBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, BET_AMOUNTS[0]));
 
         int brokenIndex = -1;
         double balanceOnBroken = 0;
@@ -86,7 +87,7 @@ public class BetCalculatorImplB extends BaseBetCalculator implements BetCalculat
         }
 
         if (!CollectionUtils.isEmpty(betResults)) {
-            calculateByBetOn(betResults, completedResults, betOn, balanceOnBroken, Optional.empty());
+            calculateByBetOn(betResults, completedResults, gameParameter, betOn, balanceOnBroken, Optional.empty());
         }
     }
 

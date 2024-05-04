@@ -21,7 +21,16 @@ export class BaccaratGameComponent {
   }
 
   play(): void {
-    this.baccaratService.play().pipe(
+    const data = {
+      numberOfShoes: 10,
+      winsToIncrease: 1,
+      lostsToStopIncrease: 1,
+      winLostPairsTOBreak: 15,
+      winBalanceToBreak: 5000000000,
+      looseBalanceToBreak: -10000000000
+    };
+
+    this.baccaratService.play(data).pipe(
       takeUntilDestroyed(this.destroyRef),
       tap(data => {
         this.gameResult = data;

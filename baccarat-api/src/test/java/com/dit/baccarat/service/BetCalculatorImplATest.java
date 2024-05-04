@@ -2,7 +2,6 @@ package com.dit.baccarat.service;
 
 import com.dit.baccarat.dto.ResultEnum;
 import com.dit.baccarat.dto.SingleBetResult;
-import com.dit.baccarat.dto.SingleResultSummary;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,8 +11,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import static com.dit.baccarat.service.ImplATestHelper.TEST_ACTUAL_INDEX;
 import static com.dit.baccarat.service.ImplATestHelper.TEST_CONSEQUENT_WINS;
@@ -23,6 +20,7 @@ import static com.dit.baccarat.service.ImplATestHelper.TEST_CONSEQUENT_WINS_AT_B
 import static com.dit.baccarat.service.ImplATestHelper.TEST_CONSEQUENT_WINS_AT_BEGINNING_VALUES;
 import static com.dit.baccarat.service.ImplATestHelper.TEST_CONSEQUENT_WINS_VALUES;
 import static com.dit.baccarat.service.ImplATestHelper.TEST_WINNERS_1;
+import static com.dit.baccarat.service.ServiceTestHelper.initializeBetResults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Slf4j
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
-public class BetCalculatorImplATest {
+public class BetCalculatorImplATest extends BaseBetCalculatorTest {
 
     private final BetCalculator betCalculator;
 
@@ -43,7 +41,7 @@ public class BetCalculatorImplATest {
     public void testSummarizeResult() {
         List<SingleBetResult> betResults = initializeBetResults(TEST_WINNERS_1);
 
-        betCalculator.calculateResult(betResults);
+        betCalculator.calculateResult(betResults, getGameParameter());
 
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestHelper.printResultsByBetOn(betResults, ResultEnum.PLAYER);
@@ -111,26 +109,15 @@ public class BetCalculatorImplATest {
         assertEquals(results.size(), betResults.size());
         assertEquals(expectedAmounts.size(), betResults.size());
 
-        betCalculator.calculateByBetOn(betResults, null, betOn, 0.0, Optional.of(0));
+        betCalculator.calculateByBetOn(betResults, null, getGameParameter(), betOn, 0.0, Optional.of(0));
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestHelper.printResultsByBetOn(betResults, betOn);
 
         ServiceTestHelper.validateResultAmount(betResults, expectedAmounts);
     }
 
-    private List<SingleBetResult> initializeBetResults(List<ResultEnum> resultEnums) {
-        return IntStream.range(0, resultEnums.size())
-                .mapToObj(index -> SingleBetResult.builder()
-                        .index(index + 1)
-                        .result(resultEnums.get(index))
-                        .betOnPlayer(new SingleResultSummary())
-                        .betOnBanker(new SingleResultSummary())
-                        .build())
-                .collect(Collectors.toList());
-    }
-
     private List<SingleBetResult> buildBetResultsForActualIndexWithBreakPoint(ResultEnum betOn) {
-        List<SingleBetResult> results = initializeBetResults(TEST_ACTUAL_INDEX);
+        List<SingleBetResult> results = ServiceTestHelper.initializeBetResults(TEST_ACTUAL_INDEX);
         results.get(3).getSummaryByBetOn(betOn).setBreakPoint(true);
         results.get(4).getSummaryByBetOn(betOn).setBreakPoint(true);
 
