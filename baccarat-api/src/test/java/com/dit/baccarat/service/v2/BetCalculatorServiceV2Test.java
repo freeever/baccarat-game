@@ -24,10 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @SpringBootTest
 public class BetCalculatorServiceV2Test extends BaseBetCalculatorTest {
 
-    private final BetCalculatorService2 betCalculator;
+    private final BetCalculatorServiceV2 betCalculator;
 
     @Autowired
-    public BetCalculatorServiceV2Test(BetCalculatorService2 betCalculator) {
+    public BetCalculatorServiceV2Test(BetCalculatorServiceV2 betCalculator) {
         this.betCalculator = betCalculator;
     }
 

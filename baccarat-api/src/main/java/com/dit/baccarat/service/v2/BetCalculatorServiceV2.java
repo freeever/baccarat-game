@@ -26,15 +26,15 @@ import java.util.Optional;
  */
 @Slf4j
 @Service
-public class BetCalculatorService2 extends BaseBetCalculatorService<GameParameter> {
+public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParameter> {
 
-    public BetCalculatorService2(GameConfig gameConfig) {
+    public BetCalculatorServiceV2(GameConfig gameConfig) {
         super(gameConfig);
     }
     
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameter gameParameter) {
-        log.info("BetCalculatorService V2 :: calculateResult");
+        log.trace("BetCalculatorService V2 :: calculateResult");
 
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();

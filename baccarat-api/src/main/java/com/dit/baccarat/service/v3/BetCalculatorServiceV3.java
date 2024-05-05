@@ -28,9 +28,9 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class BetCalculatorService3 extends BaseBetCalculatorService<GameParameterV3> {
+public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParameterV3> {
 
-    public BetCalculatorService3(GameConfig gameConfig) {
+    public BetCalculatorServiceV3(GameConfig gameConfig) {
         super(gameConfig);
     }
     

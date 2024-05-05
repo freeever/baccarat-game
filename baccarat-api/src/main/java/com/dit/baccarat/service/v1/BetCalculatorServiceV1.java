@@ -26,15 +26,15 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class BetCalculatorService1 extends BaseBetCalculatorService<GameParameter> {
+public class BetCalculatorServiceV1 extends BaseBetCalculatorService<GameParameter> {
 
-    public BetCalculatorService1(GameConfig gameConfig) {
+    public BetCalculatorServiceV1(GameConfig gameConfig) {
         super(gameConfig);
     }
 
     @Override
     public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults, GameParameter gameParameter) {
-        log.info("BetCalculatorService V1 :: calculateResult");
+        log.trace("BetCalculatorService V1 :: calculateResult");
         calculateByBetOn(betResults, ResultEnum.PLAYER, 0.0, 0);
         calculateByBetOn(betResults, ResultEnum.BANKER, 0.0, 0);
 

@@ -28,7 +28,7 @@ public class BaccaratController {
 
     @PostMapping("/v1/baccarat/play")
     public ResponseEntity<GameResult> dealCardsV1(@RequestBody GameParameter GameParameter) {
-        log.info("Starting Baccarat Game ... ...");
+        log.info("Starting Baccarat Game V1 ... ...");
 
         GameResult result = baccaratServiceV1.play(GameParameter);
         return ResponseEntity.ok(result);
@@ -36,7 +36,7 @@ public class BaccaratController {
 
     @PostMapping("/v2/baccarat/play")
     public ResponseEntity<GameResult> dealCardsV2(@RequestBody GameParameter GameParameter) {
-        log.info("Starting Baccarat Game ... ...");
+        log.info("Starting Baccarat Game V2 ... ...");
 
         GameResult result = baccaratServiceV2.play(GameParameter);
         return ResponseEntity.ok(result);
@@ -44,7 +44,7 @@ public class BaccaratController {
 
     @PostMapping("/v3/baccarat/play")
     public ResponseEntity<GameResult> dealCardsV3(@RequestBody GameParameterV3 GameParameter) {
-        log.info("Starting Baccarat Game ... ...");
+        log.info("Starting Baccarat Game V3 ... ...");
 
         GameResult result = baccaratServiceV3.play(GameParameter);
         return ResponseEntity.ok(result);

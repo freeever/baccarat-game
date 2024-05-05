@@ -22,7 +22,6 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
     protected abstract GameConfig getGameConfig();
 
     public GameResult play(T gameParameter) {
-        log.trace("Playing Baccarat Game ... ...");
         preProcessParameter(gameParameter);
         GameResult gameResult = new GameResult();
 

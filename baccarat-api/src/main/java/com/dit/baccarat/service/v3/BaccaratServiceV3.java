@@ -13,16 +13,16 @@ import org.springframework.stereotype.Service;
 public class BaccaratServiceV3 extends BaseBaccaratService<GameParameterV3> {
 
     private final GameConfigV3 gameConfig;
-    private final BetCalculatorService3 betCalculatorService;
+    private final BetCalculatorServiceV3 betCalculatorService;
 
     @Autowired
-    public BaccaratServiceV3(GameConfigV3 gameConfig, BetCalculatorService3 betCalculatorService) {
+    public BaccaratServiceV3(GameConfigV3 gameConfig, BetCalculatorServiceV3 betCalculatorService) {
         this.gameConfig = gameConfig;
         this.betCalculatorService = betCalculatorService;
     }
 
     @Override
-    protected BetCalculatorService3 getBetCalculatorService() {
+    protected BetCalculatorServiceV3 getBetCalculatorService() {
         return this.betCalculatorService;
     }
 
