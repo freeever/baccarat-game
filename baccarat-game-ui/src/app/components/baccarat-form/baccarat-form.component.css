@@ -1,0 +1,22 @@
+.form-field {
+  margin-right: 16px; /* Spacing between form fields */
+}
+
+.inline-fields {
+  display: flex;
+  flex-wrap: nowrap; /* Prevent wrapping to ensure fields stay in one line */
+  align-items: center; /* Align items vertically in the center */
+  gap: 16px; /* Space between the fields */
+}
+
+.inline-fields > mat-form-field {
+  flex: 0 0 120px; /* Set the width of each field to exactly 100px */
+  max-width: 120px; /* Ensure the maximum width is also 100px */
+}
+
+@media (max-width: 768px) {
+  .inline-fields > mat-form-field {
+    flex: 0 0 120px; /* Keep width at 100px even on smaller screens */
+    max-width: 120px;
+  }
+}

@@ -6,6 +6,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -16,6 +20,9 @@ import { NavbarComponent } from './components/navbar/navbar.component';
 import { MyTestComponent } from './components/my-test/my-test.component';
 import { BetResultComponent } from './components/bet-result/bet-result.component';
 import { CardDetailsComponent } from './components/card-details/card-details.component';
+import { BetSummaryComponent } from './components/bet-summary/bet-summary.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { BaccaratFormComponent } from './components/baccarat-form/baccarat-form.component';
 
 @NgModule({
   declarations: [
@@ -24,17 +31,24 @@ import { CardDetailsComponent } from './components/card-details/card-details.com
     NavbarComponent,
     MyTestComponent,
     BetResultComponent,
-    CardDetailsComponent
+    CardDetailsComponent,
+    BetSummaryComponent,
+    BaccaratFormComponent
   ],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatInputModule,
     MatTableModule,
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
     MatTabsModule,
+    MatExpansionModule,
     HttpClientModule,
     AppRoutingModule,
   ],

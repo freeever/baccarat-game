@@ -1,0 +1,50 @@
+<mat-accordion>
+  <mat-expansion-panel [expanded]="true">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        Summary Information
+      </mat-panel-title>
+    </mat-expansion-panel-header>
+
+    <table class="table">
+      <tbody>
+        <tr>
+          <td>Total Bets</td>
+          <td>{{ gameResult?.totalNumOfBets }}</td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Player Final Balance</td>
+          <td [ngClass]="{'loose': playerBalance < 0}">{{ playerBalance }}</td>
+          <td>Banker Final Balance</td>
+          <td [ngClass]="{'loose': playerBalance < 0}">{{ bankerBalance }}</td>
+        </tr>
+        <tr>
+          <td>Number of Player Wins</td>
+          <td>{{ gameResult?.numberOfPlayerWins }}</td>
+          <td>Number of Banker Wins</td>
+          <td>{{ gameResult?.numberOfBankerWins }}</td>
+        </tr>
+        <tr>
+          <td>Total PLAYER Brokens</td>
+          <td>{{ gameResult?.playerNumOfBreaks }}</td>
+          <td>Total BANKER Brokens</td>
+          <td>{{ gameResult?.bankerNumOfBreaks }}</td>
+        </tr>
+        <tr>
+          <td>Lowest PLAYER Balance</td>
+          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.lowestPlayerBalance }}</td>
+          <td>Lowest BANKER Balance</td>
+          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.lowestBankerBalance }}</td>
+        </tr>
+        <tr>
+          <td>Highest PLAYER Balance</td>
+          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.highestPlayerBalance }}</td>
+          <td>Highest BANKER Balance</td>
+          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.highestBankerBalance }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-expansion-panel>
+</mat-accordion>

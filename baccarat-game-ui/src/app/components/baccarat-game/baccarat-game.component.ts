@@ -17,36 +17,11 @@ export class BaccaratGameComponent {
   constructor(private baccaratService: BaccaratService) { }
 
   ngOnInit() {
-    this.play();
+    // this.play();
   }
 
-  play(): void {
-    const data = {
-      numberOfShoes: 10,
-      winsToIncrease: 2,
-      lostsToStopIncrease: 2,
-      winLostPairsTOBreak: 10,
-      winBalanceToBreak: 5000000000,
-      looseBalanceToBreak: -10000000000
-    };
-
-    this.baccaratService.play(data).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      tap(data => {
-        this.gameResult = data;
-      })
-    )
-    .subscribe();
-  }
-
-  get playerBalance() {
-    return this.results?.reduce((amt: number, result: any) => result.betOnPlayer.betWon ?
-      amt + result.betOnPlayer.amount : amt - result.betOnPlayer.amount, 0);
-  }
-
-  get bankerBalance() {
-    return this.results?.reduce((amt: number, result: any) => result.betOnBanker.betWon ?
-      amt + Math.round(result.betOnBanker.amount * 0.95) : amt - result.betOnBanker.amount, 0);
+  handleGameResult(result: any) {
+    this.gameResult = result;
   }
 
   get results() {

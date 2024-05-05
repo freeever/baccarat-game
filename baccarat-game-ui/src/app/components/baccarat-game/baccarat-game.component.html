@@ -1,55 +1,10 @@
 <div class="container mt-2">
-  <div class="row mb-2">
-    <div class="col-md-12">
-      <button class="btn btn-primary" (click)="play()">Deal Cards</button>
-    </div>
-  </div>
 
-  <div class="row mb-2">
-    <div class="col-md-6">
-      Total Bets: {{ gameResult?.totalNumOfBets }}
-    </div>
-    <div class="col-md-6"></div>
+  <app-baccarat-form (dataEmitter)="handleGameResult($event)"></app-baccarat-form>
 
-    <div class="col-md-6">
-      Player Final Balance: {{ playerBalance }}
-    </div>
-    <div class="col-md-6">
-      Banker Final Balance: {{ bankerBalance }}
-    </div>
+  <app-bet-summary [results]="results" [gameResult]="gameResult"></app-bet-summary>
 
-    <div class="col-md-6">
-      Total PLAYER Brokens: {{ gameResult?.playerNumOfBreaks }}
-    </div>
-    <div class="col-md-6">
-      Total BANKER Brokens: {{ gameResult?.bankerNumOfBreaks }}
-    </div>
-
-    <div class="col-md-6">
-      Lowest PLAYER Balance: {{ gameResult?.lowestPlayerBalance }}
-    </div>
-    <div class="col-md-6">
-      Lowest BANKER Balance: {{ gameResult?.lowestBankerBalance }}
-    </div>
-
-    <div class="col-md-6">
-      Highest PLAYER Balance: {{ gameResult?.highestPlayerBalance }}
-    </div>
-    <div class="col-md-6">
-      Highest BANKER Balance: {{ gameResult?.highestBankerBalance }}
-    </div>
-
-    <div class="col-md-6">
-      Number of Player Wins: {{ gameResult?.numberOfPlayerWins }}
-    </div>
-    <div class="col-md-6">
-      Number of Banker Wins: {{ gameResult?.numberOfBankerWins }}
-    </div>
-
-  </div>
-
-
-  <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+  <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="mt-4">
 
     <mat-tab label="Cards">
       <app-card-details [results]="results" [gameResult]="gameResult"></app-card-details>
@@ -64,4 +19,5 @@
     </mat-tab>
 
   </mat-tab-group>
+
 </div>

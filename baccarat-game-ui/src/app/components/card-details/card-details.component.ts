@@ -11,7 +11,7 @@ export class CardDetailsComponent implements OnInit {
   @Input() gameResult: any;
 
   ngOnInit(): void {
-    console.log(this.results.length);
+    // console.log(this.results.length);
   }
 
   getBankerStyle(result: any) {

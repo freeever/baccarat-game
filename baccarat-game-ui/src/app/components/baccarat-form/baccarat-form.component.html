@@ -1,0 +1,50 @@
+<form [formGroup]="f">
+  <div class="row mb-2">
+    <div class="col-md-12">
+      <button class="btn btn-primary" (click)="play()">Deal Cards</button>
+    </div>
+  </div>
+
+  <mat-form-field appearance="fill" class="form-field">
+    <mat-label>Select Algorithm</mat-label>
+    <mat-select formControlName="algorithm" class="mr-2">
+      <mat-option *ngFor="let algorithm of algorithms" [value]="algorithm.value">
+        {{ algorithm.viewValue }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="algorithm?.value" appearance="fill" class="form-field">
+    <mat-label>Number of Shoes</mat-label>
+    <mat-select formControlName="numberOfShoes">
+      <mat-option *ngFor="let num of numberOfShoes" [value]="num">{{ num }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div *ngIf="algorithm?.value === 'algorithm3'" class="inline-fields">
+    <mat-form-field appearance="fill">
+      <mat-label>Wins to Increase</mat-label>
+      <input matInput formControlName="winsToIncrease" type="number">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Looses to Stop Increase</mat-label>
+      <input matInput formControlName="loosesToStopIncrease" type="number">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Win-Loose Pairs to Break</mat-label>
+      <input matInput formControlName="winLoosePairsToBreak" type="number">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Win Balance to Break</mat-label>
+      <input matInput formControlName="winBalanceToBreak" type="number">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Loose Balance to Break</mat-label>
+      <input matInput formControlName="looseBalanceToBreak" type="number">
+    </mat-form-field>
+  </div>
+</form>
