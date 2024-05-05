@@ -51,7 +51,7 @@ public class BaccaratServiceV3 extends BaseBaccaratService<GameParameterV3> {
             gameParameter3.setWinBalanceToBreak(gameConfig.getV3().getDefaultWinBalanceToBreak());
         }
 
-        if (gameParameter3.getLooseBalanceToBreak() <= 0) {
+        if (gameParameter3.getLooseBalanceToBreak() >= 0) {
             gameParameter3.setLooseBalanceToBreak(gameConfig.getV3().getDefaultLooseBalanceToBreak());
         }
     }

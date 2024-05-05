@@ -3,6 +3,7 @@ package com.dit.baccarat.service.v3;
 import com.dit.baccarat.comm.BreakReasonEnum;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.config.GameConfig;
+import com.dit.baccarat.config.GameConfigV3;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.SingleResultSummary;
 import com.dit.baccarat.dto.comm.v3.GameParameterV3;
@@ -30,7 +31,7 @@ import java.util.List;
 @Service
 public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParameterV3> {
 
-    public BetCalculatorServiceV3(GameConfig gameConfig) {
+    public BetCalculatorServiceV3(GameConfigV3 gameConfig) {
         super(gameConfig);
     }
     
@@ -170,7 +171,7 @@ public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParamet
             return false;
         }
 
-        for (int i = currentIndex - 1; i >= currentIndex - offset; i--) {
+        for (int i = currentIndex - 1; i >= currentIndex - offset + 1; i--) {
             if (!betResults.get(currentIndex).getResult().equals(betResults.get(i).getResult())) {
                 return false;
             }
