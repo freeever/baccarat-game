@@ -119,52 +119,65 @@ public class BetCalculatorServiceV4 extends BaseBetCalculatorService<GameParamet
      */
     private double getNextAmount(List<SingleBetResult> betResults, GameParameterV4 gameParameter, int currIndex,
                                  SingleResultSummary currResult, ResultEnum betOn) {
-        double nextAmount = 0;
-//        log.info("Current Index : {}", currIndex);
-//        for (int j= 0; j<=currIndex; j++) {
-//            SingleResultSummary result = betResults.get(j).getSummaryByBetOn(betOn);
-//            log.info("{} - {} - {} - {}", j, result.isWon() ? "1":"0", result.getAmount(), result.isCancelled());
-//        }
-        int countUncancelledBets = 0;
-        if (currResult.isWon()) {  // Current is Win
-            if (currIndex == 0) {
-                return gameParameter.getAmountWhenNotEnoughLooseToCancel();
-            }
+        if (currResult.isWon()) {
+            return calculateNextAmountOnWin(betResults, gameParameter, currIndex, betOn);
+        } else {
+            return calculateNextAmountOnLoss(betResults, gameParameter, currIndex, currResult);
+        }
+    }
 
-            SingleResultSummary previousResult = betResults.get(currIndex - 1).getSummaryByBetOn(betOn);
-            if (previousResult.isWon()) {
-                for (int i = currIndex - 1; i >= 0 && countUncancelledBets < gameParameter.getNumLostAmountForNextAmount(); i--) {
-                    SingleResultSummary result = betResults.get(i).getSummaryByBetOn(betOn);
-                    if (!result.isWon() && !result.isCancelled()) {
-                        result.setCancelled(true);
-                        ++countUncancelledBets;
-                    }
-                }
-            } else {
-                previousResult.setCancelled(true);
-            }
+    private double calculateNextAmountOnWin(List<SingleBetResult> betResults, GameParameterV4 gameParameter,
+                                            int currIndex, ResultEnum betOn) {
+        if (currIndex == 0) {
+            return gameParameter.getAmountWhenNotEnoughLooseToCancel();
+        }
 
-            countUncancelledBets = 0;
-            for (int i = currIndex - 1; i >= 0 && countUncancelledBets < gameParameter.getNumLostAmountForNextAmount(); i--) {
+        SingleResultSummary previousResult = betResults.get(currIndex - 1).getSummaryByBetOn(betOn);
+        cancelPreviousLooseBets(betResults, gameParameter, currIndex, betOn, previousResult);
+
+        double nextAmount = sumUncancelledBetAmounts(betResults, gameParameter, currIndex, betOn);
+        if (nextAmount == 0) {
+            nextAmount = gameParameter.getAmountWhenNotEnoughLooseToCancel();
+        }
+
+        return nextAmount;
+    }
+
+    private void cancelPreviousLooseBets(List<SingleBetResult> betResults, GameParameterV4 gameParameter,
+                                         int currIndex, ResultEnum betOn, SingleResultSummary previousResult) {
+        if (!previousResult.isWon()) {
+            previousResult.setCancelled(true);
+        } else {
+            for (int i = currIndex - 1, countUncancelledBets = 0; i >= 0 && countUncancelledBets < gameParameter.getNumLostAmountForNextAmount(); i--) {
                 SingleResultSummary result = betResults.get(i).getSummaryByBetOn(betOn);
                 if (!result.isWon() && !result.isCancelled()) {
-                    nextAmount += result.getAmount();
+                    result.setCancelled(true);
                     ++countUncancelledBets;
                 }
             }
+        }
+    }
 
-            if (countUncancelledBets == 0) {
-                nextAmount = gameParameter.getAmountWhenNotEnoughLooseToCancel();
-            }
-
-        } else {  // current is Loose
-            if (isSameResultsByBackwardsOffset(betResults, currIndex, gameParameter.getLoosesToStopIncrease())) {
-                nextAmount = currResult.getAmount();
-            } else {
-                nextAmount = findNextAmountFromAmountList(currResult.getAmount());
+    private double sumUncancelledBetAmounts(List<SingleBetResult> betResults, GameParameterV4 gameParameter,
+                                            int currIndex, ResultEnum betOn) {
+        double nextAmount = 0;
+        for (int i = currIndex - 1, countUncancelledBets = 0; i >= 0 && countUncancelledBets < gameParameter.getNumLostAmountForNextAmount(); i--) {
+            SingleResultSummary result = betResults.get(i).getSummaryByBetOn(betOn);
+            if (!result.isWon() && !result.isCancelled()) {
+                nextAmount += result.getAmount();
+                ++countUncancelledBets;
             }
         }
         return nextAmount;
+    }
+
+    private double calculateNextAmountOnLoss(List<SingleBetResult> betResults, GameParameterV4 gameParameter,
+                                             int currIndex, SingleResultSummary currResult) {
+        if (isSameResultsByBackwardsOffset(betResults, currIndex, gameParameter.getLoosesToStopIncrease())) {
+            return currResult.getAmount();
+        } else {
+            return findNextAmountFromAmountList(currResult.getAmount());
+        }
     }
 
     private List<String> checkBreak(GameParameterV4 gameParameter, double nextAmount) {

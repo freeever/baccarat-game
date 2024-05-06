@@ -146,7 +146,7 @@ public class BaccaratServiceTest {
                     .numberOfShoes(SHOES_PER_DAY)
                     .loosesToStopIncrease(3)
                     .numLostAmountForNextAmount(1)
-                    .betAmountToBreak(186)
+                    .betAmountToBreak(1000)
                     .amountWhenNotEnoughLooseToCancel(20)
                     .build();
         }
