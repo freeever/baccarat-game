@@ -66,11 +66,11 @@ public class GameResult {
     }
 
     public long getNumberOfPlayerWins() {
-        return betResults.stream().filter(result -> result.getSummaryByBetOn(ResultEnum.PLAYER).isBetWon()).count();
+        return betResults.stream().filter(result -> result.getSummaryByBetOn(ResultEnum.PLAYER).isWon()).count();
     }
 
     public long getNumberOfBankerWins() {
-        return betResults.stream().filter(result -> result.getSummaryByBetOn(ResultEnum.BANKER).isBetWon()).count();
+        return betResults.stream().filter(result -> result.getSummaryByBetOn(ResultEnum.BANKER).isWon()).count();
     }
 
 }

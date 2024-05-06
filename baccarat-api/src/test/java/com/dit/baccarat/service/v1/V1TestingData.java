@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class ServiceV1TestingData {
+public class V1TestingData {
 
     public static final List<ResultEnum> TEST_WINNERS_1 = new ArrayList<>(Arrays.asList(
             ResultEnum.PLAYER,

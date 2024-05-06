@@ -15,19 +15,19 @@ export class CardDetailsComponent implements OnInit {
   }
 
   getBankerStyle(result: any) {
-    if (result.betOnBanker.breakPoint === true) {
+    if (result.betOnBanker.isBreakPoint) {
       return 'broke-point';
     }
 
-    return result.betOnBanker.betWon ? 'win' : 'loose';
+    return result.betOnBanker.isWon ? 'win' : 'loose';
   }
 
   getPlayerStyle(result: any) {
-    if (result.betOnPlayer.breakPoint === true) {
+    if (result.betOnPlayer.isBreakPoint) {
       return 'broke-point';
     }
 
-    return result.betOnPlayer.betWon ? 'win' : 'loose';
+    return result.betOnPlayer.isWon ? 'win' : 'loose';
   }
 
   roundUp(value: number) {

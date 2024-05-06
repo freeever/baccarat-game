@@ -11,13 +11,13 @@ export class BetSummaryComponent {
   @Input() gameResult: any;
 
   get playerBalance() {
-    return this.results?.reduce((amt: number, result: any) => result.betOnPlayer.betWon ?
+    return this.results?.reduce((amt: number, result: any) => result.betOnPlayer.isWon ?
       amt + result.betOnPlayer.amount : amt - result.betOnPlayer.amount, 0);
   }
 
   get bankerBalance() {
-    return this.results?.reduce((amt: number, result: any) => result.betOnBanker.betWon ?
-      amt + Math.round(result.betOnBanker.amount * 0.95) : amt - result.betOnBanker.amount, 0);
+    return this.results?.reduce((amt: number, result: any) => result.betOnBanker.isWon ?
+      amt + Math.round((result.betOnBanker.amount * 95) / 100) : amt - result.betOnBanker.amount, 0);
   }
 
 

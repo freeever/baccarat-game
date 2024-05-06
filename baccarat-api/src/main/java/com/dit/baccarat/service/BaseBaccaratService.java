@@ -77,9 +77,9 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
             ResultEnum winner = determineResult(playerScore, bankerScore);
             if (winner.equals(ResultEnum.PLAYER) || winner.equals(ResultEnum.BANKER)) {
                 SingleResultSummary betOnPlayer = new SingleResultSummary();
-                betOnPlayer.setBetWon(winner.equals(ResultEnum.PLAYER));
+                betOnPlayer.setWon(winner.equals(ResultEnum.PLAYER));
                 SingleResultSummary betOnBanker = new SingleResultSummary();
-                betOnBanker.setBetWon(winner.equals(ResultEnum.BANKER));
+                betOnBanker.setWon(winner.equals(ResultEnum.BANKER));
 
                 SingleBetResult result = SingleBetResult.builder()
                         .index(results.size() + 1)

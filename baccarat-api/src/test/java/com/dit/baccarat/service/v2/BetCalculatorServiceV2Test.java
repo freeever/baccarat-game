@@ -13,10 +13,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
-import static com.dit.baccarat.service.v2.ServieV2TestingData.TEST_MANUAL_1;
-import static com.dit.baccarat.service.v2.ServieV2TestingData.TEST_MANUAL_1_VALUES;
+import static com.dit.baccarat.service.v2.V2TestingData.TEST_MANUAL_1;
+import static com.dit.baccarat.service.v2.V2TestingData.TEST_MANUAL_1_VALUES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Slf4j
@@ -42,7 +41,7 @@ public class BetCalculatorServiceV2Test extends BaseBetCalculatorTest {
         assertEquals(expectedAmounts.size(), betResults.size());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        betCalculator.calculateByBetOn(betResults, completedResults, getGameParameter(), betOn, 0.0, Optional.empty());
+        betCalculator.calculateByBetOn(betResults, completedResults, betOn, 0.0);
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestUtil.printResultsByBetOn(completedResults, betOn);
 

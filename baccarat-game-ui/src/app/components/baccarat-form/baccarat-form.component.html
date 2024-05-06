@@ -52,6 +52,24 @@
           <input matInput formControlName="looseBalanceToBreak" type="number" />
         </mat-form-field>
       </div>
+
+      <div *ngIf="algorithm?.value === 'algorithm4'" class="inline-fields">
+        <mat-form-field appearance="fill">
+          <mat-label>Looses to Stop Increase</mat-label>
+          <input matInput formControlName="loosesToStopIncrease" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Number of Lost Amount for Next Amount</mat-label>
+          <input matInput formControlName="numLostAmountForNextAmount" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Break Amount</mat-label>
+          <input matInput formControlName="betAmountToBreak" type="number" />
+        </mat-form-field>
+
+      </div>
     </mat-expansion-panel>
   </mat-accordion>
 </form>

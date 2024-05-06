@@ -1,5 +1,6 @@
 package com.dit.baccarat.dto.comm;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,15 +14,21 @@ import java.util.List;
 @AllArgsConstructor
 public class SingleResultSummary {
 
-    public SingleResultSummary(boolean betWon) {
-        this.betWon = betWon;
+    public SingleResultSummary(boolean isWon) {
+        this.isWon = isWon;
     }
 
-    private boolean betWon;
     private double amount;
     private double currentBalance;
     private int winsInARow;
 
+    @JsonProperty("isBreakPoint")
     private boolean isBreakPoint;
     private List<String> breakReasons;
+
+    @JsonProperty("isWon")
+    private boolean isWon;
+
+    @JsonProperty("isCancelled")
+    private boolean isCancelled;
 }

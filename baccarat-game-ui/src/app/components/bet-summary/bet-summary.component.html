@@ -18,7 +18,7 @@
           <td>Player Final Balance</td>
           <td [ngClass]="{'loose': playerBalance < 0}">{{ playerBalance }}</td>
           <td>Banker Final Balance</td>
-          <td [ngClass]="{'loose': playerBalance < 0}">{{ bankerBalance }}</td>
+          <td [ngClass]="{'loose': bankerBalance < 0}">{{ bankerBalance }}</td>
         </tr>
         <tr>
           <td>Number of Player Wins</td>
@@ -34,15 +34,15 @@
         </tr>
         <tr>
           <td>Lowest PLAYER Balance</td>
-          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.lowestPlayerBalance }}</td>
+          <td [ngClass]="{'loose': gameResult?.lowestPlayerBalance < 0}">{{ gameResult?.lowestPlayerBalance }}</td>
           <td>Lowest BANKER Balance</td>
-          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.lowestBankerBalance }}</td>
+          <td [ngClass]="{'loose': gameResult?.lowestBankerBalance < 0}">{{ gameResult?.lowestBankerBalance }}</td>
         </tr>
         <tr>
           <td>Highest PLAYER Balance</td>
-          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.highestPlayerBalance }}</td>
+          <td [ngClass]="{'loose': gameResult?.highestPlayerBalance < 0}">{{ gameResult?.highestPlayerBalance }}</td>
           <td>Highest BANKER Balance</td>
-          <td [ngClass]="{'loose': playerBalance < 0}">{{ gameResult?.highestBankerBalance }}</td>
+          <td [ngClass]="{'loose': gameResult?.highestBankerBalance < 0}">{{ gameResult?.highestBankerBalance }}</td>
         </tr>
       </tbody>
     </table>

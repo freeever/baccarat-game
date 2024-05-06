@@ -38,10 +38,10 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
 
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, 0.0, Optional.empty());
+        calculateByBetOn(oriResults, playerCompleted, ResultEnum.PLAYER, 0.0);
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, 0.0, Optional.empty());
+        calculateByBetOn(playerCompleted, completedResults, ResultEnum.BANKER, 0.0);
 
         return completedResults;
     }
@@ -50,18 +50,13 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
      * Calculate data for each bet, such as bet amount, balance after each bet, if is broke, etc.
      * @param betResults List of initialized bet results, which do not have bet amount, balance, etc.
      * @param completedResults the calculated results moved from betResults
-     * @param gameParameter game parameters
      * @param betOn Banker or Player
      * @param previousBreakBalance balance when this method is called
-     * @param optionalStartIndex index of the bet to start with. NOT USED for impl-b
      */
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 GameParameter gameParameter, ResultEnum betOn, double previousBreakBalance,
-                                 Optional<Integer> optionalStartIndex) {
+                                 ResultEnum betOn, double previousBreakBalance) {
         // Set amount for the 1st result
-        SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
-        firstResult.setAmount(gameConfig.getBetAmounts()[0]);
-        firstResult.setCurrentBalance(previousBreakBalance + calcAmountByBetOn(betResults.get(0).getResult(), betOn, gameConfig.getBetAmounts()[0]));
+        setFirstBetResult(betResults, betOn, previousBreakBalance);
 
         int brokenIndex = -1;
         double balanceOnBroken = 0;
@@ -92,19 +87,8 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
         }
 
         if (!CollectionUtils.isEmpty(betResults)) {
-            calculateByBetOn(betResults, completedResults, gameParameter, betOn, balanceOnBroken, Optional.empty());
+            calculateByBetOn(betResults, completedResults, betOn, balanceOnBroken);
         }
-    }
-
-    private void processBroken(List<SingleBetResult> betResults, List<SingleBetResult> completedResults, int brokenIndex) {
-        if (brokenIndex == betResults.size() - 1) {   // Broken on the last one
-            completedResults.addAll(betResults);
-            betResults.clear();
-            return;
-        }
-
-        completedResults.addAll(betResults.subList(0, brokenIndex + 1));  // Add completed to the completedResults
-        betResults.subList(0, brokenIndex + 1).clear();
     }
 
     /**
@@ -124,12 +108,12 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
         }
 
         SingleResultSummary preResult = betResults.get(currIndex - 1).getSummaryByBetOn(betOn);
-        if (currResult.isBetWon()) {
-            if (!preResult.isBetWon()) {
+        if (currResult.isWon()) {
+            if (!preResult.isWon()) {
                 return currAmount;
             } else {
                 int streak = 1;
-                for (int j = currIndex - 2; j >= 0 && betResults.get(j).getSummaryByBetOn(betOn).isBetWon(); j--) {
+                for (int j = currIndex - 2; j >= 0 && betResults.get(j).getSummaryByBetOn(betOn).isWon(); j--) {
                     streak++;
                 }
                 if (streak % 2 == 0) {
@@ -139,17 +123,17 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
                 }
             }
         } else {
-            if (!preResult.isBetWon()) {
-                return findNextAmountByOffset(currAmount, 1);
+            if (!preResult.isWon()) {
+                return findNextAmountFromAmountList(currAmount);
             }
 
-            if (preResult.isBetWon()) {
+            if (preResult.isWon()) {
                 int streak = 1;
-                for (int j = currIndex - 2; j >= 0 && betResults.get(j).getSummaryByBetOn(betOn).isBetWon(); j--) {
+                for (int j = currIndex - 2; j >= 0 && betResults.get(j).getSummaryByBetOn(betOn).isWon(); j--) {
                     streak++;
                 }
                 if (streak % 2 == 0) {
-                    return findNextAmountByOffset(currAmount, 1);
+                    return findNextAmountFromAmountList(currAmount);
                 } else {
                     return currAmount;
                 }

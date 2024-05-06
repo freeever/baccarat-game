@@ -1,6 +1,5 @@
 package com.dit.baccarat.service.v3;
 
-import com.dit.baccarat.config.GameConfig;
 import com.dit.baccarat.config.GameConfigV3;
 import com.dit.baccarat.dto.comm.v3.GameParameterV3;
 import com.dit.baccarat.service.BaseBaccaratService;
@@ -27,32 +26,32 @@ public class BaccaratServiceV3 extends BaseBaccaratService<GameParameterV3> {
     }
 
     @Override
-    protected GameConfig getGameConfig() {
+    protected GameConfigV3 getGameConfig() {
         return this.gameConfig;
     }
 
     @Override
-    protected void preProcessParameter(GameParameterV3 gameParameter3) {
-        super.preProcessParameter(gameParameter3);
+    protected void preProcessParameter(GameParameterV3 gameParameter) {
+        super.preProcessParameter(gameParameter);
 
-        if (gameParameter3.getWinsToIncrease() <= 0) {
-            gameParameter3.setWinsToIncrease(gameConfig.getV3().getDefaultWinsToIncrease());
+        if (gameParameter.getWinsToIncrease() <= 0) {
+            gameParameter.setWinsToIncrease(gameConfig.getV3().getDefaultWinsToIncrease());
         }
 
-        if (gameParameter3.getLoosesToStopIncrease() <= 0) {
-            gameParameter3.setLoosesToStopIncrease(gameConfig.getV3().getDefaultLoosesToStopIncrease());
+        if (gameParameter.getLoosesToStopIncrease() <= 0) {
+            gameParameter.setLoosesToStopIncrease(gameConfig.getV3().getDefaultLoosesToStopIncrease());
         }
 
-        if (gameParameter3.getWinLoosePairsTOBreak() <= 0) {
-            gameParameter3.setWinLoosePairsTOBreak(gameConfig.getV3().getDefaultWinLoosePairsToBreak());
+        if (gameParameter.getWinLoosePairsTOBreak() <= 0) {
+            gameParameter.setWinLoosePairsTOBreak(gameConfig.getV3().getDefaultWinLoosePairsToBreak());
         }
 
-        if (gameParameter3.getWinBalanceToBreak() <= 0) {
-            gameParameter3.setWinBalanceToBreak(gameConfig.getV3().getDefaultWinBalanceToBreak());
+        if (gameParameter.getWinBalanceToBreak() <= 0) {
+            gameParameter.setWinBalanceToBreak(gameConfig.getV3().getDefaultWinBalanceToBreak());
         }
 
-        if (gameParameter3.getLooseBalanceToBreak() >= 0) {
-            gameParameter3.setLooseBalanceToBreak(gameConfig.getV3().getDefaultLooseBalanceToBreak());
+        if (gameParameter.getLooseBalanceToBreak() >= 0) {
+            gameParameter.setLooseBalanceToBreak(gameConfig.getV3().getDefaultLooseBalanceToBreak());
         }
     }
 }

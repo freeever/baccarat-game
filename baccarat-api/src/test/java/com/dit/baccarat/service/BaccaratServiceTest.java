@@ -1,16 +1,21 @@
 package com.dit.baccarat.service;
 
 import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.dto.comm.GameParameter;
 import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.v3.GameParameterV3;
+import com.dit.baccarat.dto.comm.v4.GameParameterV4;
 import com.dit.baccarat.service.v1.BaccaratServiceV1;
 import com.dit.baccarat.service.v2.BaccaratServiceV2;
 import com.dit.baccarat.service.v3.BaccaratServiceV3;
+import com.dit.baccarat.service.v4.BaccaratServiceV4;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static com.dit.baccarat.service.TestConstants.DAYS_PER_MONTH;
@@ -19,6 +24,9 @@ import static com.dit.baccarat.service.TestConstants.SHOES_PER_DAY;
 import static com.dit.baccarat.service.TestConstants.YEARS_TO_PLAY;
 
 @Slf4j
+@TestPropertySource(properties = {
+        "test.version=V4"
+})
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 public class BaccaratServiceTest {
@@ -26,18 +34,20 @@ public class BaccaratServiceTest {
     private final BaccaratServiceV1 baccaratServiceV1;
     private final BaccaratServiceV2 baccaratServiceV2;
     private final BaccaratServiceV3 baccaratServiceV3;
+    private final BaccaratServiceV4 baccaratServiceV4;
+
+    @Value("${test.version}")
+    private String testVersion;
 
     @Autowired
     public BaccaratServiceTest(BaccaratServiceV1 baccaratServiceV1,
                                BaccaratServiceV2 baccaratServiceV2,
-                               BaccaratServiceV3 baccaratServiceV3) {
+                               BaccaratServiceV3 baccaratServiceV3,
+                               BaccaratServiceV4 baccaratServiceV4) {
         this.baccaratServiceV1 = baccaratServiceV1;
         this.baccaratServiceV2 = baccaratServiceV2;
         this.baccaratServiceV3 = baccaratServiceV3;
-    }
-
-    private BaseBaccaratService getBaccaratService() {
-        return this.baccaratServiceV3;
+        this.baccaratServiceV4 = baccaratServiceV4;
     }
 
     /**
@@ -119,15 +129,48 @@ public class BaccaratServiceTest {
         return yearlyBalance;
     }
 
-    private GameParameterV3 getGameParameter() {
-        return GameParameterV3.builder()
-                .numberOfShoes(SHOES_PER_DAY)
-                .winsToIncrease(2)
-                .loosesToStopIncrease(2)
-                .winBalanceToBreak(50)
-                .loosesToStopIncrease(-100)
-                .winLoosePairsTOBreak(10)
-                .build();
+    private GameParameter getGameParameter() {
+        if (this.testVersion.equals("V1") || this.testVersion.equals("V2")) {
+            return GameParameter.builder().numberOfShoes(SHOES_PER_DAY).build();
+        } else if (this.testVersion.equals("V3")) {
+            return GameParameterV3.builder()
+                    .numberOfShoes(SHOES_PER_DAY)
+                    .winsToIncrease(2)
+                    .loosesToStopIncrease(2)
+                    .winBalanceToBreak(50)
+                    .looseBalanceToBreak(-150)
+                    .winLoosePairsTOBreak(10)
+                    .build();
+        } else if (this.testVersion.equals("V4")) {
+            return GameParameterV4.builder()
+                    .numberOfShoes(SHOES_PER_DAY)
+                    .loosesToStopIncrease(3)
+                    .numLostAmountForNextAmount(1)
+                    .betAmountToBreak(186)
+                    .amountWhenNotEnoughLooseToCancel(20)
+                    .build();
+        }
+
+        return null;
     }
 
+    private BaseBaccaratService getBaccaratService() {
+        if (this.testVersion.equals("V1")) {
+            return this.baccaratServiceV1;
+        }
+
+        if (this.testVersion.equals("V2")) {
+            return this.baccaratServiceV2;
+        }
+
+        if (this.testVersion.equals("V3")) {
+            return this.baccaratServiceV3;
+        }
+
+        if (this.testVersion.equals("V4")) {
+            return this.baccaratServiceV4;
+        }
+
+        return null;
+    }
 }

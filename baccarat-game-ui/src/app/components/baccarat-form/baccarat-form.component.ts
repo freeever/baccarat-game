@@ -67,15 +67,6 @@ export class BaccaratFormComponent implements OnInit {
     } else {
       this.formService.putFocusOnFirstInvalidField(this.el);
     }
-    // const data = {
-    //   numberOfShoes: 10,
-    //   winsToIncrease: 2,
-    //   lostsToStopIncrease: 2,
-    //   winLostPairsTOBreak: 10,
-    //   winBalanceToBreak: 5000000000,
-    //   looseBalanceToBreak: -10000000000
-    // };
-
   }
 
   get f(): FormGroup {

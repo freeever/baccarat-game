@@ -32,7 +32,7 @@ export class BetResultComponent implements OnChanges {
       }
 
       let amount = this.betOn == 'PLAYER' ? [bet.betOnPlayer.amount] : [bet.betOnBanker.amount];
-      let isWon = this.betOn == 'PLAYER' ? [bet.betOnPlayer.betWon] : [bet.betOnBanker.betWon];
+      let isWon = this.betOn == 'PLAYER' ? [bet.betOnPlayer.isWon] : [bet.betOnBanker.isWon];
       if (bet.result !== currentResult) {
 
         if (currentRow.length >= 30) {

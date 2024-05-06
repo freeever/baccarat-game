@@ -1,8 +1,8 @@
 package com.dit.baccarat.service.v1;
 
 import com.dit.baccarat.comm.ResultEnum;
+import com.dit.baccarat.dto.comm.GameParameter;
 import com.dit.baccarat.dto.comm.SingleBetResult;
-import com.dit.baccarat.dto.comm.v3.GameParameterV3;
 import com.dit.baccarat.service.BaseBetCalculatorTest;
 import com.dit.baccarat.service.ServiceTestUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -14,15 +14,16 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.List;
 
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_ACTUAL_INDEX;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_CONSEQUENT_WINS;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_CONSEQUENT_WINS_01_GROUP;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_CONSEQUENT_WINS_01_GROUP_VALUES;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_CONSEQUENT_WINS_AT_BEGINNING;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_CONSEQUENT_WINS_AT_BEGINNING_VALUES;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_CONSEQUENT_WINS_VALUES;
-import static com.dit.baccarat.service.v1.ServiceV1TestingData.TEST_WINNERS_1;
 import static com.dit.baccarat.service.ServiceTestUtil.initializeBetResults;
+import static com.dit.baccarat.service.TestConstants.SHOES_PER_DAY;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_ACTUAL_INDEX;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_CONSEQUENT_WINS;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_CONSEQUENT_WINS_01_GROUP;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_CONSEQUENT_WINS_01_GROUP_VALUES;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_CONSEQUENT_WINS_AT_BEGINNING;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_CONSEQUENT_WINS_AT_BEGINNING_VALUES;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_CONSEQUENT_WINS_VALUES;
+import static com.dit.baccarat.service.v1.V1TestingData.TEST_WINNERS_1;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -126,8 +127,10 @@ public class BetCalculatorServiceV1Test extends BaseBetCalculatorTest {
         return results;
     }
 
-    @Override
-    protected GameParameterV3 getGameParameter() {
-        return super.getGameParameter();
+
+    private GameParameter getGameParameter() {
+        return GameParameter.builder()
+                .numberOfShoes(SHOES_PER_DAY)
+                .build();
     }
 }

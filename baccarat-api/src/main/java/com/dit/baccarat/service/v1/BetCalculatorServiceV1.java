@@ -60,8 +60,8 @@ public class BetCalculatorServiceV1 extends BaseBetCalculatorService<GameParamet
             SingleResultSummary betResultRow = singleBetResult.getSummaryByBetOn(betOn);
             betResultRow.setAmount(betAmount);
 
-            if (betResultRow.isBetWon()) {  // Win the current bet
-                betResultRow.setBetWon(true);
+            if (betResultRow.isWon()) {  // Win the current bet
+                betResultRow.setWon(true);
                 previousBreakBalance += calcAmountByBetOn(singleBetResult.getResult(), betOn, betAmount);
 
                 if (winsInARow == 0) {
@@ -208,8 +208,8 @@ public class BetCalculatorServiceV1 extends BaseBetCalculatorService<GameParamet
             }
 
             // If The previous 3 bets and the current bet are :::: LOST - WON - LOST - WON
-            if (!betSummaries.get(3).isBetWon() && betSummaries.get(2).isBetWon()
-                    && !betSummaries.get(1).isBetWon() && betSummaries.get(0).isBetWon()) {
+            if (!betSummaries.get(3).isWon() && betSummaries.get(2).isWon()
+                    && !betSummaries.get(1).isWon() && betSummaries.get(0).isWon()) {
 
                 if (isActualIndex(currIndex, 3, betResults, betOn)) {  // Reach the first bet of the current shoe
                     return -1;
