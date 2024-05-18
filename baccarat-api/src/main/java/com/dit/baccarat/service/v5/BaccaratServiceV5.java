@@ -1,9 +1,10 @@
-package com.dit.baccarat.service;
+package com.dit.baccarat.service.v5;
 
 import com.dit.baccarat.config.GameConfig;
 import com.dit.baccarat.dto.comm.GameParameter;
 import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
+import com.dit.baccarat.service.BaseBaccaratService;
 import com.dit.baccarat.service.v2.BetCalculatorServiceV2;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class BaccaratServiceV5 extends BaseBaccaratService<GameParameter>{
+public class BaccaratServiceV5 extends BaseBaccaratService<GameParameter> {
 
     private final GameConfig gameConfig;
     private final BetCalculatorServiceV2 betCalculatorService;
