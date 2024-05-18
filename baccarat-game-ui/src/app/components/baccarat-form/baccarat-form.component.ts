@@ -60,7 +60,7 @@ export class BaccaratFormComponent implements OnInit {
       this.baccaratService.play(data).pipe(
         takeUntilDestroyed(this.destroyRef),
         tap(data => {
-          this.dataEmitter.emit(data);
+          this.dataEmitter.emit(data[0]);
         })
       )
       .subscribe();

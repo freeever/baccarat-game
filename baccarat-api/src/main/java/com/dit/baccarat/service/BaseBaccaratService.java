@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -21,7 +22,7 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
     protected abstract BaseBetCalculatorService getBetCalculatorService();
     protected abstract GameConfig getGameConfig();
 
-    public GameResult play(T gameParameter) {
+    public List<GameResult> play(T gameParameter) {
         preProcessParameter(gameParameter);
         GameResult gameResult = new GameResult();
 
@@ -35,7 +36,7 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
         List<SingleBetResult> completedResults = getBetCalculatorService().calculateResult(betResults, gameParameter);
         gameResult.setBetResults(completedResults);
 
-        return gameResult;
+        return Arrays.asList(gameResult);
     }
 
     /**

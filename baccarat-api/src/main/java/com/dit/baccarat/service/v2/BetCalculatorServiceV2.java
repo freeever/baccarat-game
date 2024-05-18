@@ -20,7 +20,7 @@ import java.util.Optional;
  *   - Start from start amount (10) for each shoe
  *   - Stop betting til the next shoe when it's broken
  *   - Upon 1 0 1 (WIN - LOOSE - WIN), the next bet amount (for the 2nd WIN) is the same amount as the first 2 (WIN -LOOSE)
- *   - For 2 consequent WINS, if their amount is e.g. 18, and the bet amount list BET_AMOUNTS is
+ *   - For 2 consequent WINS after loose, if their amount are both e.g. 18, and the bet amount list BET_AMOUNTS is
  *     [ 10, 12, 14, 16, 18, 21, ...], the next bet amount is the amount 3 places before the index of 18 in BET_AMOUNTS,
  *     which is 12.
  */
@@ -127,7 +127,7 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
                 return findNextAmountFromAmountList(currAmount);
             }
 
-            if (preResult.isWon()) {
+            if (preResult.isWon()) {  // When current is LOOSE, previous is WIN
                 int streak = 1;
                 for (int j = currIndex - 2; j >= 0 && betResults.get(j).getSummaryByBetOn(betOn).isWon(); j--) {
                     streak++;
