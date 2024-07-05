@@ -26,15 +26,26 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
         preProcessParameter(gameParameter);
         GameResult gameResult = new GameResult();
 
-        List<SingleBetResult> betResults = new ArrayList<>();
-        for (int i = 0; i < gameParameter.getNumberOfShoes(); i++) {
-            // Deal 8 decks of cards in the current shoe
-            betResults.addAll(dealCards(i + 1));
-        }
 
-        // calculate bets amount
-        List<SingleBetResult> completedResults = getBetCalculatorService().calculateResult(betResults, gameParameter);
-        gameResult.setBetResults(completedResults);
+        if ( gameParameter.getRestartPerShoe() != null && gameParameter.getRestartPerShoe().booleanValue()) {   // Restart on each shoe
+            for (int i = 0; i < gameParameter.getNumberOfShoes(); i++) {
+                List<SingleBetResult> betResults = dealCards(i + 1);
+                List<SingleBetResult> completedResults =
+                        getBetCalculatorService().calculateResult(betResults, gameParameter, gameResult);
+                gameResult.getBetResults().addAll(completedResults);
+            }
+        } else {   // Play all shoes as one shoe, no restart
+            List<SingleBetResult> betResults = new ArrayList<>();
+            for (int i = 0; i < gameParameter.getNumberOfShoes(); i++) {
+                // Deal 8 decks of cards in the current shoe
+                betResults.addAll(dealCards(i + 1));
+            }
+
+            // calculate bets amount
+            List<SingleBetResult> completedResults =
+                    getBetCalculatorService().calculateResult(betResults, gameParameter, gameResult);
+            gameResult.setBetResults(completedResults);
+        }
 
         return Arrays.asList(gameResult);
     }
@@ -100,6 +111,9 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
     }
 
     protected void preProcessParameter(T gameParameter) {
+        if (gameParameter.getRestartPerShoe() == null) {
+            gameParameter.setRestartPerShoe(getGameConfig().isRestartPerShoe());
+        }
         if (gameParameter.getNumberOfShoes() <= 0) {
             gameParameter.setNumberOfShoes(getGameConfig().getShoesPerPlay());
         }

@@ -3,6 +3,7 @@ package com.dit.baccarat.service.v3;
 import com.dit.baccarat.comm.BreakReasonEnum;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.config.GameConfigV3;
+import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.SingleResultSummary;
 import com.dit.baccarat.dto.comm.v3.GameParameterV3;
@@ -36,15 +37,20 @@ public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParamet
     }
     
     @Override
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameterV3 gameParameter) {
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameterV3 gameParameter,
+                                                 GameResult gameResult) {
         log.trace("BetCalculatorService V3 :: calculateResult");
 
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, 0.0);
+        // Set amount for the 1st result
+        setFirstBetResult(oriResults, ResultEnum.PLAYER, gameResult.getPlayerBalance(), 0.0);
+        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, gameResult.getPlayerBalance());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, 0.0);
+        // Set amount for the 1st result
+        setFirstBetResult(playerCompleted, ResultEnum.BANKER, gameResult.getBankerBalance(), 0.0);
+        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, gameResult.getBankerBalance());
 
         return completedResults;
     }
@@ -55,14 +61,12 @@ public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParamet
      * @param completedResults the calculated results moved from betResults
      * @param gameParameter game parameters
      * @param betOn Banker or Player
-     * @param previousBreakBalance balance when this method is called
+     * @param previousBalance balance when this method is called
      */
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 GameParameterV3 gameParameter, ResultEnum betOn, double previousBreakBalance) {
+                                 GameParameterV3 gameParameter, ResultEnum betOn, double previousBalance) {
 
-        // Set amount for the 1st result
-        SingleResultSummary firstResult = setFirstBetResult(betResults, betOn, previousBreakBalance);
-
+        SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
         int numOfWins = firstResult.isWon() ? 1 : 0;
         int numOfLooses = firstResult.isWon() ? 0 : 1;
 
@@ -82,11 +86,11 @@ public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParamet
                     calcAmountByBetOn(betResults.get(i + 1).getResult(), betOn, nextAmount));
 
             List<String> breakReasons = checkBreak(
-                    gameParameter, previousBreakBalance, numOfWins, numOfLooses, nextResult, nextAmount);
+                    gameParameter, previousBalance, numOfWins, numOfLooses, nextResult, nextAmount);
             if (!breakReasons.isEmpty()) {
                 nextResult.setBreakPoint(true);
                 brokenIndex = i + 1;
-                previousBreakBalance = nextResult.getCurrentBalance();
+                previousBalance = nextResult.getCurrentBalance();
                 nextResult.setBreakReasons(breakReasons);
 //                log.info("{} - Broken ================== at {} ", betOn, brokenIndex);
                 break;
@@ -102,7 +106,7 @@ public class BetCalculatorServiceV3 extends BaseBetCalculatorService<GameParamet
         }
 
         if (!CollectionUtils.isEmpty(betResults)) {
-            calculateByBetOn(betResults, completedResults, gameParameter, betOn, previousBreakBalance);
+            calculateByBetOn(betResults, completedResults, gameParameter, betOn, previousBalance);
         }
     }
 

@@ -3,6 +3,7 @@ package com.dit.baccarat.dto.comm;
 import com.dit.baccarat.comm.ResultEnum;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,20 +50,32 @@ public class GameResult {
         return (int)betResults.stream().mapToDouble(betResult -> betResult.getBetOnBanker().getCurrentBalance())
                 .max().orElse(-1);
     }
-    public int getPlayerBalance() {
-        if (betResults == null || betResults.isEmpty()) {
-            return 0;
+
+    // Get the last player balance whose player bet amount is greater than ZERO
+    public double getPlayerBalance() {
+        if (!CollectionUtils.isEmpty(betResults)) {
+            for (int i = betResults.size() - 1; i >= 0; i--) {
+                SingleBetResult betResult = betResults.get(i);
+                if (betResult.getBetOnPlayer().getAmount() > 0) {
+                    return betResult.getBetOnPlayer().getCurrentBalance();
+                }
+            }
         }
 
-        return (int)betResults.get(betResults.size() - 1).getBetOnPlayer().getCurrentBalance();
+        return 0;
     }
 
     public double getBankerBalance() {
-        if (betResults == null || betResults.isEmpty()) {
-            return 0;
+        if (!CollectionUtils.isEmpty(betResults)) {
+            for (int i = betResults.size() - 1; i >= 0; i--) {
+                SingleBetResult betResult = betResults.get(i);
+                if (betResult.getBetOnBanker().getAmount() > 0) {
+                    return betResult.getBetOnBanker().getCurrentBalance();
+                }
+            }
         }
 
-        return (int)betResults.get(betResults.size() - 1).getBetOnBanker().getCurrentBalance();
+        return 0;
     }
 
     public long getNumberOfPlayerWins() {

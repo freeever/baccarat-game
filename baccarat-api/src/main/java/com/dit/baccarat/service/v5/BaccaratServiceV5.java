@@ -43,12 +43,12 @@ public class BaccaratServiceV5 extends BaseBaccaratService<GameParameter> {
         List<GameResult> gameResults = new ArrayList<>();
 
         GameResult gameResult = new GameResult();
-        List<SingleBetResult> completedResults = getBetCalculatorService().calculateResult(evenBetResults, gameParameter);
+        List<SingleBetResult> completedResults = getBetCalculatorService().calculateResult(evenBetResults, gameParameter, gameResult);
         gameResult.setBetResults(completedResults);
         gameResults.add(gameResult);
 
         gameResult = new GameResult();
-        completedResults = getBetCalculatorService().calculateResult(oddBetResults, gameParameter);
+        completedResults = getBetCalculatorService().calculateResult(oddBetResults, gameParameter, gameResult);
         gameResult.setBetResults(completedResults);
         gameResults.add(gameResult);
 

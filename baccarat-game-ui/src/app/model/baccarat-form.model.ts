@@ -2,6 +2,8 @@ import { FormControl, FormGroup, ValidatorFn, Validators } from "@angular/forms"
 
 export class BaccaratForm {
   algorithm!: string;
+
+  restartPerShoe!: string;
   numberOfShoes!: number;
 
   /** v3 start */
@@ -12,12 +14,14 @@ export class BaccaratForm {
   looseBalanceToBreak!: number;
   /** v3 end */
 
-    /** v4 start */
-    numLostAmountForNextAmount!: number;
-    // loosesToStopIncrease!: number;     Also for V3
-    betAmountToBreak!: number;
-    amountWhenNotEnoughLooseToCancel!: number;
-    /** v4 end */
+  /** v4 start */
+  numLostAmountForNextAmount!: number;
+  // loosesToStopIncrease!: number;     Also for V3
+  betAmountToBreak!: number;
+  amountWhenNotEnoughLooseToCancel!: number;
+  profitToStopCurrentShoe!: number;
+  looseToStopCurrentShoe!: number;
+  /** v4 end */
 
 
 
@@ -30,6 +34,7 @@ export class BaccaratForm {
 
   resetDefaults() {
     this.algorithm = 'algorithm4';
+    this.restartPerShoe = 'false';
     this.numberOfShoes = 10;
     this.winsToIncrease = 3;
     this.loosesToStopIncrease = 3;
@@ -39,12 +44,15 @@ export class BaccaratForm {
 
     this.numLostAmountForNextAmount = 2;
     this.betAmountToBreak = 1000;
-    this.amountWhenNotEnoughLooseToCancel = 20
+    this.amountWhenNotEnoughLooseToCancel = 20;
+    this.profitToStopCurrentShoe = 100;
+    this.looseToStopCurrentShoe = -500;
   }
 
   toForm() {
     const form = new FormGroup({
       algorithm: new FormControl(this.algorithm, Validators.required),
+      restartPerShoe: new FormControl(this.restartPerShoe, Validators.required),
       numberOfShoes: new FormControl(this.numberOfShoes, Validators.required),
 
       winsToIncrease: new FormControl(this.winsToIncrease),
@@ -55,7 +63,9 @@ export class BaccaratForm {
 
       numLostAmountForNextAmount: new FormControl(this.numLostAmountForNextAmount),
       betAmountToBreak: new FormControl(this.betAmountToBreak),
-      amountWhenNotEnoughLooseToCancel: new FormControl(this.amountWhenNotEnoughLooseToCancel)
+      amountWhenNotEnoughLooseToCancel: new FormControl(this.amountWhenNotEnoughLooseToCancel),
+      profitToStopCurrentShoe: new FormControl(this.profitToStopCurrentShoe),
+      looseToStopCurrentShoe: new FormControl(this.looseToStopCurrentShoe),
     });
 
     this.setupValidators(form);
@@ -67,6 +77,7 @@ export class BaccaratForm {
 
     return new BaccaratForm({
       algorithm: v.algorithm,
+      restartPerShoe: v.restartPerShoe,
       numberOfShoes: v.numberOfShoes,
 
       winsToIncrease: v.winsToIncrease,
@@ -77,7 +88,9 @@ export class BaccaratForm {
 
       numLostAmountForNextAmount: v.numLostAmountForNextAmount,
       betAmountToBreak: v.betAmountToBreak,
-      amountWhenNotEnoughLooseToCancel: v.amountWhenNotEnoughLooseToCancel
+      amountWhenNotEnoughLooseToCancel: v.amountWhenNotEnoughLooseToCancel,
+      profitToStopCurrentShoe: v.profitToStopCurrentShoe,
+      looseToStopCurrentShoe: v.looseToStopCurrentShoe
     });
   }
 
@@ -116,10 +129,14 @@ export class BaccaratForm {
     form.get('numLostAmountForNextAmount')!.setValidators(validators);
     form.get('betAmountToBreak')!.setValidators(validators);
     form.get('amountWhenNotEnoughLooseToCancel')!.setValidators(validators);
+    form.get('profitToStopCurrentShoe')!.setValidators(validators);
+    form.get('looseToStopCurrentShoe')!.setValidators(validators);
 
     form.get('loosesToStopIncrease')!.updateValueAndValidity();
     form.get('numLostAmountForNextAmount')!.updateValueAndValidity();
     form.get('betAmountToBreak')!.updateValueAndValidity();
     form.get('amountWhenNotEnoughLooseToCancel')!.updateValueAndValidity();
+    form.get('profitToStopCurrentShoe')!.updateValueAndValidity();
+    form.get('looseToStopCurrentShoe')!.setValidators(validators);
   }
 }

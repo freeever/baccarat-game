@@ -20,6 +20,8 @@ public class SingleResultSummary {
 
     private double amount;
     private double currentBalance;
+    /** If the bet is not restarted per shoe, currentRoundBalance == currentBalance */
+    private double balanceOfCurrentRound;
     private int winsInARow;
 
     @JsonProperty("isBreakPoint")
@@ -31,4 +33,7 @@ public class SingleResultSummary {
 
     @JsonProperty("isCancelled")
     private boolean isCancelled;
+
+    @JsonProperty("isLast")
+    private boolean isLast;
 }

@@ -3,6 +3,7 @@ package com.dit.baccarat.service;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.config.GameConfig;
 import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.SingleResultSummary;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,8 @@ public abstract class BaseBetCalculatorService<K extends GameParameter> {
         this.gameConfig = gameConfig;
     }
 
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults, K gameParameter) {
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults, K gameParameter,
+                                                 GameResult gameResult) {
         return null;
     }
 
@@ -36,10 +38,13 @@ public abstract class BaseBetCalculatorService<K extends GameParameter> {
         return roundUp(amount, 2);
     }
 
-    protected SingleResultSummary setFirstBetResult(List<SingleBetResult> betResults, ResultEnum betOn, double previousBreakBalance) {
+    protected SingleResultSummary setFirstBetResult(List<SingleBetResult> betResults, ResultEnum betOn,
+                                                    double previousBreakBalance, double previousBalanceOfCurrRound) {
         SingleResultSummary firstResult = betResults.get(0).getSummaryByBetOn(betOn);
         firstResult.setAmount(gameConfig.getBetAmounts()[0]);
         firstResult.setCurrentBalance(previousBreakBalance
+                + calcAmountByBetOn(betResults.get(0).getResult(), betOn, gameConfig.getBetAmounts()[0]));
+        firstResult.setBalanceOfCurrentRound(previousBalanceOfCurrRound
                 + calcAmountByBetOn(betResults.get(0).getResult(), betOn, gameConfig.getBetAmounts()[0]));
 
         return firstResult;
@@ -125,5 +130,12 @@ public abstract class BaseBetCalculatorService<K extends GameParameter> {
 
         completedResults.addAll(betResults.subList(0, brokenIndex + 1));  // Add completed to the completedResults
         betResults.subList(0, brokenIndex + 1).clear();
+    }
+
+    protected void processStop(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
+                               ResultEnum betOn, int stopIndex) {
+        completedResults.addAll(betResults);
+        completedResults.get(stopIndex).getSummaryByBetOn(betOn).setLast(true);
+        betResults.clear();
     }
 }

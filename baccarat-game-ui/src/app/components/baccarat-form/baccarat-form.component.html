@@ -26,6 +26,14 @@
         </mat-select>
       </mat-form-field>
 
+      <mat-form-field *ngIf="algorithm?.value" appearance="fill" class="form-field">
+        <mat-label>Restart Per Shoe?</mat-label>
+        <mat-select formControlName="restartPerShoe">
+          <mat-option [value]="'true'">Ture</mat-option>
+          <mat-option [value]="'false'">False</mat-option>
+        </mat-select>
+      </mat-form-field>
+
       <div *ngIf="algorithm?.value === 'algorithm3'" class="inline-fields">
         <mat-form-field appearance="fill">
           <mat-label>Wins to Increase</mat-label>
@@ -67,6 +75,21 @@
         <mat-form-field appearance="fill">
           <mat-label>Break Amount</mat-label>
           <input matInput formControlName="betAmountToBreak" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Amount When No Enough to Cancel</mat-label>
+          <input matInput formControlName="amountWhenNotEnoughLooseToCancel" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Profit to Stop Current Shoe</mat-label>
+          <input matInput formControlName="profitToStopCurrentShoe" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Lost Amount to Stop Current Shoe</mat-label>
+          <input matInput formControlName="looseToStopCurrentShoe" type="number" />
         </mat-form-field>
 
       </div>

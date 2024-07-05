@@ -63,7 +63,7 @@ public class ServiceTestUtil {
         assertEquals(betResults.size(), expectedAmounts.size());
 
         for (int i = 0; i < betResults.size(); i++) {
-            assertEquals(expectedAmounts.get(i), betResults.get(i).getBetOnPlayer().getAmount());
+            assertEquals(expectedAmounts.get(i), betResults.get(i).getBetOnPlayer().getAmount(), "bet #" + (i+1) + " should be " + expectedAmounts.get(i));
         }
     }
 

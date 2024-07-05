@@ -15,7 +15,9 @@ export class CardDetailsComponent implements OnInit {
   }
 
   getBankerStyle(result: any) {
-    if (result.betOnBanker.isBreakPoint) {
+    if (result.betOnBanker.isLast) {
+      return 'last';
+    } else if (result.betOnBanker.isBreakPoint) {
       return 'broke-point';
     }
 
@@ -23,7 +25,9 @@ export class CardDetailsComponent implements OnInit {
   }
 
   getPlayerStyle(result: any) {
-    if (result.betOnPlayer.isBreakPoint) {
+    if (result.betOnPlayer.isLast) {
+      return 'last';
+    } else if (result.betOnPlayer.isBreakPoint) {
       return 'broke-point';
     }
 

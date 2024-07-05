@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ConfigurationProperties(prefix = "game.baccarat")
 public class GameConfig {
+
+    private boolean restartPerShoe;
+
     private int decksPerShoe;
     private int shoesPerPlay;
     private int cardsToDiscard;

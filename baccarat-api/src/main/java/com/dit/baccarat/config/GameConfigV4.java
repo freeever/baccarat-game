@@ -26,5 +26,11 @@ public class GameConfigV4 extends GameConfig {
 
         /** The default next bet amount when there is not enough loot bets to cancel */
         private double defaultNextAmountWhenNotEnoughLooseToCancel;
+
+        /** The default amount of profit from where to stop on next loose */
+        private double defaultProfitToStopCurrentShoe;
+
+        /** The default amount of lost from where to stop on next loose */
+        private double defaultLooseToStopCurrentShoe;
     }
 }

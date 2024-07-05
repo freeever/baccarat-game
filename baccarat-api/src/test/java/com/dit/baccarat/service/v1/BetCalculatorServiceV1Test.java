@@ -2,6 +2,7 @@ package com.dit.baccarat.service.v1;
 
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.service.BaseBetCalculatorTest;
 import com.dit.baccarat.service.ServiceTestUtil;
@@ -44,7 +45,7 @@ public class BetCalculatorServiceV1Test extends BaseBetCalculatorTest {
     public void testSummarizeResult() {
         List<SingleBetResult> betResults = initializeBetResults(TEST_WINNERS_1);
 
-        betCalculator.calculateResult(betResults, getGameParameter());
+        betCalculator.calculateResult(betResults, getGameParameter(), new GameResult());
 
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestUtil.printResultsByBetOn(betResults, ResultEnum.PLAYER);

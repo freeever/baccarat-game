@@ -3,6 +3,7 @@ package com.dit.baccarat.service.v2;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.config.GameConfig;
 import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.SingleResultSummary;
 import com.dit.baccarat.service.BaseBetCalculatorService;
@@ -33,15 +34,20 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
     }
     
     @Override
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameter gameParameter) {
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameter gameParameter,
+                                                 GameResult gameResult) {
         log.trace("BetCalculatorService V2 :: calculateResult");
 
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, ResultEnum.PLAYER, 0.0);
+        // Set amount for the 1st result
+        setFirstBetResult(oriResults, ResultEnum.PLAYER, gameResult.getPlayerBalance(), 0.0);
+        calculateByBetOn(oriResults, playerCompleted, ResultEnum.PLAYER, gameResult.getPlayerBalance());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, ResultEnum.BANKER, 0.0);
+        // Set amount for the 1st result
+        setFirstBetResult(playerCompleted, ResultEnum.BANKER, gameResult.getBankerBalance(), 0.0);
+        calculateByBetOn(playerCompleted, completedResults, ResultEnum.BANKER, gameResult.getBankerBalance());
 
         return completedResults;
     }
@@ -55,9 +61,6 @@ public class BetCalculatorServiceV2 extends BaseBetCalculatorService<GameParamet
      */
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
                                  ResultEnum betOn, double previousBreakBalance) {
-        // Set amount for the 1st result
-        setFirstBetResult(betResults, betOn, previousBreakBalance);
-
         int brokenIndex = -1;
         double balanceOnBroken = 0;
         for (int i = 0; i < betResults.size() - 1; i++) {

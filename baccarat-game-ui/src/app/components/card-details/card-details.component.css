@@ -28,7 +28,11 @@
 }
 
 .broke-point {
-  background-color: rgb(255, 0, 0); /* Red */
+  background-color: lightblue; /* Red */
+}
+
+.last {
+  background-color: red; /* Red */
 }
 
 .tie {

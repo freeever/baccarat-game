@@ -3,6 +3,7 @@ package com.dit.baccarat.service.v4;
 import com.dit.baccarat.comm.BreakReasonEnum;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.config.GameConfigV4;
+import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.SingleResultSummary;
 import com.dit.baccarat.dto.comm.v4.GameParameterV4;
@@ -15,7 +16,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementation B
+ * Option 1: If set restartPerShoe = true AND profitToStopCurrentShoe > 0 Then
+ *               Every shoe starts from scratch
+ *               Every shoe could be stopped in the middle if conditions are met
+ * Option 2: If set restartPerShoe = false AND profitToStopCurrentShoe <= 0 Then
+ *               Same as before
+ * <p>
+ * Implementation 4
  *   - Basic amount change:
  *     - 1. WON column
  *       - Calculate amount for next bet
@@ -31,12 +38,12 @@ import java.util.List;
  *           Then Find the previous { numLostAmountsForNextAmount } UN_CANCELLED LOST bet(s)
  *           - If 1 to { numLostAmountsForNextAmount } UN_CANCELLED LOST bets are found
  *             Then Cancel the found UN_CANCELLED LOST bet(s)
- *
+ * <p>
  *     - 2. LOST column
  *       - Calculate amount for next bet
  *         Increase by 1 place in BET_AMOUNTS (See below NOTE) until { loosesToStopIncrease } in a row;
  *         NOTE ******************* Bet amount for both WON and LOOSE bets could be the amount that does not exist in BET_AMOUNTS
- *
+ * <p>
  *   - Start from first in BET_AMOUNTS for each shoe
  *   - Break when
  *     - Bet amount >= { betAmountToBreak }
@@ -51,15 +58,17 @@ public class BetCalculatorServiceV4 extends BaseBetCalculatorService<GameParamet
     }
 
     @Override
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameterV4 gameParameter) {
-        log.trace("BetCalculatorService V4 :: calculateResult");
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> oriResults, GameParameterV4 gameParameter,
+                                                 GameResult gameResult) {
+        log.trace("BetCalculatorService V4 :: calculateResult :: bets :: {}", oriResults.size());
 
         // Because of BROKEN could happen, need to move result around
         List<SingleBetResult> playerCompleted = new ArrayList<>();
-        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, 0.0);
+        // Set amount for the 1st result
+        calculateByBetOn(oriResults, playerCompleted, gameParameter, ResultEnum.PLAYER, gameResult.getPlayerBalance(), 0.0);
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, 0.0);
+        calculateByBetOn(playerCompleted, completedResults, gameParameter, ResultEnum.BANKER, gameResult.getBankerBalance(), 0.0);
 
         return completedResults;
     }
@@ -70,13 +79,16 @@ public class BetCalculatorServiceV4 extends BaseBetCalculatorService<GameParamet
      * @param completedResults the calculated results moved from betResults
      * @param gameParameter game parameters
      * @param betOn Banker or Player
-     * @param previousBreakBalance balance when this method is called
+     * @param previousBalance balance when this method is called, which is first call, next ball upon break,
+     *                        or next call on restart on each shoe (if enabled)
+     * @param previousBalanceOfCurrRound balance of current round
      */
     public void calculateByBetOn(List<SingleBetResult> betResults, List<SingleBetResult> completedResults,
-                                 GameParameterV4 gameParameter, ResultEnum betOn, double previousBreakBalance) {
+                                 GameParameterV4 gameParameter, ResultEnum betOn,
+                                 double previousBalance, double previousBalanceOfCurrRound) {
 
         // Set amount for the 1st result
-        setFirstBetResult(betResults, betOn, previousBreakBalance);
+        setFirstBetResult(betResults, betOn, previousBalance, previousBalanceOfCurrRound);
 
         int brokenIndex = -1;
         for (int i = 0; i < betResults.size() - 1; i++) {
@@ -88,12 +100,21 @@ public class BetCalculatorServiceV4 extends BaseBetCalculatorService<GameParamet
             nextResult.setAmount(nextAmount);
             nextResult.setCurrentBalance(currResult.getCurrentBalance() +
                     calcAmountByBetOn(betResults.get(i + 1).getResult(), betOn, nextAmount));
+            nextResult.setBalanceOfCurrentRound(currResult.getBalanceOfCurrentRound() +
+                    calcAmountByBetOn(betResults.get(i + 1).getResult(), betOn, nextAmount));
+
+            // ********* when stop amount is reached and next is loose *************
+            if (toStopCurrentRound(gameParameter, currResult, nextResult)) {
+                processStop(betResults, completedResults, betOn, i + 1);
+                return;
+            }
 
             List<String> breakReasons = checkBreak(gameParameter, nextAmount);
             if (!breakReasons.isEmpty()) {
                 nextResult.setBreakPoint(true);
                 brokenIndex = i + 1;
-                previousBreakBalance = nextResult.getCurrentBalance();
+                previousBalance = nextResult.getCurrentBalance();
+                previousBalanceOfCurrRound = nextResult.getBalanceOfCurrentRound();
                 nextResult.setBreakReasons(breakReasons);
 //                log.info("{} - Broken ================== at {} ", betOn, brokenIndex);
                 break;
@@ -109,7 +130,7 @@ public class BetCalculatorServiceV4 extends BaseBetCalculatorService<GameParamet
         }
 
         if (!CollectionUtils.isEmpty(betResults)) {
-            calculateByBetOn(betResults, completedResults, gameParameter, betOn, previousBreakBalance);
+            calculateByBetOn(betResults, completedResults, gameParameter, betOn, previousBalance, previousBalanceOfCurrRound);
         }
     }
 
@@ -187,5 +208,14 @@ public class BetCalculatorServiceV4 extends BaseBetCalculatorService<GameParamet
         }
 
         return breakReasons;
+    }
+
+    private static boolean toStopCurrentRound(GameParameterV4 gameParameter, SingleResultSummary currResult, SingleResultSummary nextResult) {
+        return gameParameter.getRestartPerShoe() != null
+                && gameParameter.getRestartPerShoe().booleanValue()
+                && (gameParameter.getProfitToStopCurrentShoe() > 0
+                && currResult.getBalanceOfCurrentRound() >= gameParameter.getProfitToStopCurrentShoe()
+                && currResult.isWon()
+                && !nextResult.isWon()) || gameParameter.getLooseToStopCurrentShoe() < 0 && currResult.getBalanceOfCurrentRound() <= gameParameter.getLooseToStopCurrentShoe();
     }
 }

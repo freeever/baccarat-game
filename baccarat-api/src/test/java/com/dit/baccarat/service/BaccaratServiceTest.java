@@ -9,6 +9,7 @@ import com.dit.baccarat.service.v1.BaccaratServiceV1;
 import com.dit.baccarat.service.v2.BaccaratServiceV2;
 import com.dit.baccarat.service.v3.BaccaratServiceV3;
 import com.dit.baccarat.service.v4.BaccaratServiceV4;
+import com.dit.baccarat.service.v5.BaccaratServiceV5;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,7 +28,7 @@ import static com.dit.baccarat.service.TestConstants.YEARS_TO_PLAY;
 
 @Slf4j
 @TestPropertySource(properties = {
-        "test.version=V5"
+        "test.version=V4"
 })
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
@@ -73,7 +74,7 @@ public class BaccaratServiceTest {
         double maxTotalBalance = 0;
         double minTotalBalance = 0;
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 10; i++) {
             double totalBalance = 0;
 
             for (int year = 0; year < YEARS_TO_PLAY; year++) {
@@ -123,16 +124,19 @@ public class BaccaratServiceTest {
 //            } else if (balance < 0) {
 //                ++monthlyLostTimes;
 //            }
-
+//                log.info("Dayly balance ========= {}", balance);
                 monthlyBalance += balance;
             }
         }
+
+//        log.info("Monthly balance ========= {}", monthlyBalance);
 
 //        double winOdds = ((double)monthlyWinTimes) / (monthlyWinTimes + monthlyLostTimes) * 100;
 //        winOdds = Math.round(winOdds * 100.0) / 100.0;
 //                    log.info("Year {} - Month {} - Wins: {}% ========= balance {}", year, month, winOdds, monthlyBalance);
 
         yearlyBalance += monthlyBalance;
+//        log.info("Yearly balance ========= {}", yearlyBalance);
         return yearlyBalance;
     }
 
@@ -150,11 +154,14 @@ public class BaccaratServiceTest {
                     .build();
         } else if (this.testVersion.equals("V4")) {
             return GameParameterV4.builder()
+                    .restartPerShoe(true)
                     .numberOfShoes(SHOES_PER_DAY)
                     .loosesToStopIncrease(3)
-                    .numLostAmountForNextAmount(1)
+                    .numLostAmountForNextAmount(2)
                     .betAmountToBreak(1000)
                     .amountWhenNotEnoughLooseToCancel(20)
+                    .profitToStopCurrentShoe(100)  // 每shoe牌赢的金额
+                    .loosesToStopIncrease(-500)    // 每shoe牌输的最大金额
                     .build();
         }
 

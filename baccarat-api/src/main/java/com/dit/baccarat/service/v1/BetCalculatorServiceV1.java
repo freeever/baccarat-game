@@ -3,6 +3,7 @@ package com.dit.baccarat.service.v1;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.config.GameConfig;
 import com.dit.baccarat.dto.comm.GameParameter;
+import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.SingleResultSummary;
 import com.dit.baccarat.service.BaseBetCalculatorService;
@@ -33,10 +34,11 @@ public class BetCalculatorServiceV1 extends BaseBetCalculatorService<GameParamet
     }
 
     @Override
-    public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults, GameParameter gameParameter) {
+    public List<SingleBetResult> calculateResult(List<SingleBetResult> betResults, GameParameter gameParameter,
+                                                 GameResult gameResult) {
         log.trace("BetCalculatorService V1 :: calculateResult");
-        calculateByBetOn(betResults, ResultEnum.PLAYER, 0.0, 0);
-        calculateByBetOn(betResults, ResultEnum.BANKER, 0.0, 0);
+        calculateByBetOn(betResults, ResultEnum.PLAYER, gameResult.getPlayerBalance(), 0);
+        calculateByBetOn(betResults, ResultEnum.BANKER, gameResult.getBankerBalance(), 0);
 
         return betResults;
     }

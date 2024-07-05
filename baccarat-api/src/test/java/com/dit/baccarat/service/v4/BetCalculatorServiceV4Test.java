@@ -43,7 +43,7 @@ public class BetCalculatorServiceV4Test extends BaseBetCalculatorTest {
         assertEquals(expectedAmounts.size(), betResults.size());
 
         List<SingleBetResult> completedResults = new ArrayList<>();
-        betCalculator.calculateByBetOn(betResults, completedResults, getGameParameter(), betOn, 0.0);
+        betCalculator.calculateByBetOn(betResults, completedResults, getGameParameter(), betOn, 0, 0);
         log.info("*********************** Printing Bet Results ***************************");
         ServiceTestUtil.printResultsByBetOn(completedResults, betOn);
 
@@ -53,11 +53,14 @@ public class BetCalculatorServiceV4Test extends BaseBetCalculatorTest {
 
     private GameParameterV4 getGameParameter() {
         return GameParameterV4.builder()
+                .restartPerShoe(false)
                 .numberOfShoes(SHOES_PER_DAY)
                 .loosesToStopIncrease(3)
                 .numLostAmountForNextAmount(2)
                 .betAmountToBreak(1000)
                 .amountWhenNotEnoughLooseToCancel(20)
+                .profitToStopCurrentShoe(0.0)
+                .looseToStopCurrentShoe(0.0)
                 .build();
     }
 
