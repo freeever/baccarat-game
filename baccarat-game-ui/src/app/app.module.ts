@@ -17,7 +17,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BaccaratGameComponent } from './components/baccarat-game/baccarat-game.component';
 import { HttpClientModule } from '@angular/common/http';
 import { NavbarComponent } from './components/navbar/navbar.component';
-import { MyTestComponent } from './components/my-test/my-test.component';
 import { BetResultComponent } from './components/bet-result/bet-result.component';
 import { CardDetailsComponent } from './components/card-details/card-details.component';
 import { BetSummaryComponent } from './components/bet-summary/bet-summary.component';
@@ -29,7 +28,6 @@ import { BaccaratFormComponent } from './components/baccarat-form/baccarat-form.
     AppComponent,
     BaccaratGameComponent,
     NavbarComponent,
-    MyTestComponent,
     BetResultComponent,
     CardDetailsComponent,
     BetSummaryComponent,
