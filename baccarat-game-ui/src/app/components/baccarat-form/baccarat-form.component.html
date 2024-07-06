@@ -93,6 +93,30 @@
         </mat-form-field>
 
       </div>
+
+      <div *ngIf="algorithm?.value === 'algorithm6'" class="inline-fields">
+        <mat-form-field appearance="fill">
+          <mat-label>Initial Bet Amount</mat-label>
+          <input matInput formControlName="initBetAmount" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Incremental Amount for Calculating Next Bet Amount</mat-label>
+          <input matInput formControlName="incrementalAmount" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Backward Offset Of the Shoe For Checking Stop</mat-label>
+          <input matInput formControlName="lastShoeOffset" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Maximum Number of Consecutive Lost Bets</mat-label>
+          <input matInput formControlName="maxConsecutiveLostBets" type="number" />
+        </mat-form-field>
+
+      </div>
+
     </mat-expansion-panel>
   </mat-accordion>
 </form>

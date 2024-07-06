@@ -5,11 +5,13 @@ import com.dit.baccarat.dto.comm.GameParameter;
 import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.v3.GameParameterV3;
 import com.dit.baccarat.dto.comm.v4.GameParameterV4;
+import com.dit.baccarat.dto.comm.v6.GameParameterV6;
 import com.dit.baccarat.service.v1.BaccaratServiceV1;
 import com.dit.baccarat.service.v2.BaccaratServiceV2;
 import com.dit.baccarat.service.v3.BaccaratServiceV3;
 import com.dit.baccarat.service.v4.BaccaratServiceV4;
 import com.dit.baccarat.service.v5.BaccaratServiceV5;
+import com.dit.baccarat.service.v6.BaccaratServiceV6;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +30,7 @@ import static com.dit.baccarat.service.TestConstants.YEARS_TO_PLAY;
 
 @Slf4j
 @TestPropertySource(properties = {
-        "test.version=V4"
+        "test.version=V6"
 })
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
@@ -39,6 +41,7 @@ public class BaccaratServiceTest {
     private final BaccaratServiceV3 baccaratServiceV3;
     private final BaccaratServiceV4 baccaratServiceV4;
     private final BaccaratServiceV5 baccaratServiceV5;
+    private final BaccaratServiceV6 baccaratServiceV6;
 
     @Value("${test.version}")
     private String testVersion;
@@ -48,12 +51,14 @@ public class BaccaratServiceTest {
                                BaccaratServiceV2 baccaratServiceV2,
                                BaccaratServiceV3 baccaratServiceV3,
                                BaccaratServiceV4 baccaratServiceV4,
-                               BaccaratServiceV5 baccaratServiceV5) {
+                               BaccaratServiceV5 baccaratServiceV5,
+                               BaccaratServiceV6 baccaratServiceV6) {
         this.baccaratServiceV1 = baccaratServiceV1;
         this.baccaratServiceV2 = baccaratServiceV2;
         this.baccaratServiceV3 = baccaratServiceV3;
         this.baccaratServiceV4 = baccaratServiceV4;
         this.baccaratServiceV5 = baccaratServiceV5;
+        this.baccaratServiceV6 = baccaratServiceV6;
     }
 
     /**
@@ -108,33 +113,20 @@ public class BaccaratServiceTest {
     }
 
     private double runMonthlyBet(double yearlyBalance, ResultEnum betOn) {
-//        int monthlyWinTimes = 0;
-//        int monthlyLostTimes = 0;
         double monthlyBalance = 0;
-
-
-
         for (int day = 0; day < DAYS_PER_MONTH; day++) {
 
             List<GameResult> gameResults = getBaccaratService().play(getGameParameter());
             for (GameResult gameResult : gameResults) {
                 double balance = betOn.equals(ResultEnum.PLAYER) ? gameResult.getPlayerBalance() : gameResult.getBankerBalance();
-//            if (balance > 0) {
-//                ++monthlyWinTimes;
-//            } else if (balance < 0) {
-//                ++monthlyLostTimes;
-//            }
-//                log.info("Dayly balance ========= {}", balance);
+                if (balance < -500) {
+                    log.info("Lost amount ======== {}", balance);
+                }
                 monthlyBalance += balance;
             }
         }
 
 //        log.info("Monthly balance ========= {}", monthlyBalance);
-
-//        double winOdds = ((double)monthlyWinTimes) / (monthlyWinTimes + monthlyLostTimes) * 100;
-//        winOdds = Math.round(winOdds * 100.0) / 100.0;
-//                    log.info("Year {} - Month {} - Wins: {}% ========= balance {}", year, month, winOdds, monthlyBalance);
-
         yearlyBalance += monthlyBalance;
 //        log.info("Yearly balance ========= {}", yearlyBalance);
         return yearlyBalance;
@@ -163,6 +155,15 @@ public class BaccaratServiceTest {
                     .profitToStopCurrentShoe(100)  // 每shoe牌赢的金额
                     .loosesToStopIncrease(-500)    // 每shoe牌输的最大金额
                     .build();
+        } else if (this.testVersion.equals("V6")) {
+            return GameParameterV6.builder()
+                    .restartPerShoe(true)
+                    .numberOfShoes(SHOES_PER_DAY)
+                    .initBetAmount(10)
+                    .incrementalAmount(1)
+                    .lastShoeOffset(2)
+                    .maxConsecutiveLostBets(5)
+                    .build();
         }
 
         return null;
@@ -187,6 +188,10 @@ public class BaccaratServiceTest {
 
         if (this.testVersion.equals("V5")) {
             return this.baccaratServiceV5;
+        }
+
+        if (this.testVersion.equals("V6")) {
+            return this.baccaratServiceV6;
         }
 
         return null;

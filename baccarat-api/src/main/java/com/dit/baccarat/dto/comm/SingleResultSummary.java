@@ -36,4 +36,7 @@ public class SingleResultSummary {
 
     @JsonProperty("isLast")
     private boolean isLast;
+
+    @JsonProperty("isBypass")
+    private boolean isBypass;
 }

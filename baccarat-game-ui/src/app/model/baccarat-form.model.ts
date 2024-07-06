@@ -23,6 +23,12 @@ export class BaccaratForm {
   looseToStopCurrentShoe!: number;
   /** v4 end */
 
+  /** v6 start */
+  initBetAmount!: number;
+  incrementalAmount!: number;
+  lastShoeOffset!: number;
+  maxConsecutiveLostBets!: number;
+  /** v6 end */
 
 
   constructor(init?: Partial<BaccaratForm>) {
@@ -47,6 +53,11 @@ export class BaccaratForm {
     this.amountWhenNotEnoughLooseToCancel = 20;
     this.profitToStopCurrentShoe = 100;
     this.looseToStopCurrentShoe = -500;
+
+    this.initBetAmount = 10;
+    this.incrementalAmount = 1;
+    this.lastShoeOffset = 2;
+    this.maxConsecutiveLostBets = 5;
   }
 
   toForm() {
@@ -66,6 +77,11 @@ export class BaccaratForm {
       amountWhenNotEnoughLooseToCancel: new FormControl(this.amountWhenNotEnoughLooseToCancel),
       profitToStopCurrentShoe: new FormControl(this.profitToStopCurrentShoe),
       looseToStopCurrentShoe: new FormControl(this.looseToStopCurrentShoe),
+
+      initBetAmount: new FormControl(this.initBetAmount),
+      incrementalAmount: new FormControl(this.incrementalAmount),
+      lastShoeOffset: new FormControl(this.lastShoeOffset),
+      maxConsecutiveLostBets: new FormControl(this.maxConsecutiveLostBets),
     });
 
     this.setupValidators(form);
@@ -90,7 +106,12 @@ export class BaccaratForm {
       betAmountToBreak: v.betAmountToBreak,
       amountWhenNotEnoughLooseToCancel: v.amountWhenNotEnoughLooseToCancel,
       profitToStopCurrentShoe: v.profitToStopCurrentShoe,
-      looseToStopCurrentShoe: v.looseToStopCurrentShoe
+      looseToStopCurrentShoe: v.looseToStopCurrentShoe,
+
+      initBetAmount: v.initBetAmount,
+      incrementalAmount: v.incrementalAmount,
+      lastShoeOffset: v.lastShoeOffset,
+      maxConsecutiveLostBets: v.maxConsecutiveLostBets
     });
   }
 
@@ -100,12 +121,15 @@ export class BaccaratForm {
     algorithmControl!.valueChanges.subscribe(algorithm => {
       const isAlgorithm3 = algorithm === 'algorithm3';
       const isAlgorithm4 = algorithm === 'algorithm4';
-      const validators = isAlgorithm3 || isAlgorithm4 ? [Validators.required] : [];
+      const isAlgorithm6 = algorithm === 'algorithm6';
+      const validators = isAlgorithm3 || isAlgorithm4 || isAlgorithm6 ? [Validators.required] : [];
 
       if (isAlgorithm3) {
         this.setValidatorsForV3(form, validators);
       } else if (isAlgorithm4) {
         this.setValidatorsForV4(form, validators);
+      } else if (isAlgorithm6) {
+        this.setValidatorsForV6(form, validators);
       }
     });
   }
@@ -138,5 +162,17 @@ export class BaccaratForm {
     form.get('amountWhenNotEnoughLooseToCancel')!.updateValueAndValidity();
     form.get('profitToStopCurrentShoe')!.updateValueAndValidity();
     form.get('looseToStopCurrentShoe')!.setValidators(validators);
+  }
+
+  private setValidatorsForV6(form: FormGroup<any>, validators: ValidatorFn | ValidatorFn[] | null) {
+    form.get('initBetAmount')!.setValidators(validators);
+    form.get('incrementalAmount')!.setValidators(validators);
+    form.get('lastShoeOffset')!.setValidators(validators);
+    form.get('maxConsecutiveLostBets')!.setValidators(validators);
+
+    form.get('initBetAmount')!.updateValueAndValidity();
+    form.get('incrementalAmount')!.updateValueAndValidity();
+    form.get('lastShoeOffset')!.updateValueAndValidity();
+    form.get('maxConsecutiveLostBets')!.setValidators(validators);
   }
 }

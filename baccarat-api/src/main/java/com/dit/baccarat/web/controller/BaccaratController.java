@@ -4,11 +4,13 @@ import com.dit.baccarat.dto.comm.GameParameter;
 import com.dit.baccarat.dto.comm.v3.GameParameterV3;
 import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.v4.GameParameterV4;
+import com.dit.baccarat.dto.comm.v6.GameParameterV6;
 import com.dit.baccarat.service.v5.BaccaratServiceV5;
 import com.dit.baccarat.service.v1.BaccaratServiceV1;
 import com.dit.baccarat.service.v2.BaccaratServiceV2;
 import com.dit.baccarat.service.v3.BaccaratServiceV3;
 import com.dit.baccarat.service.v4.BaccaratServiceV4;
+import com.dit.baccarat.service.v6.BaccaratServiceV6;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +34,7 @@ public class BaccaratController {
     private final BaccaratServiceV3 baccaratServiceV3;
     private final BaccaratServiceV4 baccaratServiceV4;
     private final BaccaratServiceV5 baccaratServiceV5;
+    private final BaccaratServiceV6 baccaratServiceV6;
 
     @PostMapping("/v1/baccarat/play")
     public ResponseEntity<List<GameResult>> dealCardsV1(@RequestBody GameParameter gameParameter) {
@@ -67,11 +70,17 @@ public class BaccaratController {
 
     @PostMapping("/v5/baccarat/play")
     public ResponseEntity<List<GameResult>> dealCardsV5(@RequestBody GameParameter gameParameter) {
-        log.info("Starting Baccarat Game V4 ... ...");
+        log.info("Starting Baccarat Game V5 ... ...");
 
         List<GameResult> result = baccaratServiceV5.play(gameParameter);
         return ResponseEntity.ok(result);
     }
 
+    @PostMapping("/v6/baccarat/play")
+    public ResponseEntity<List<GameResult>> dealCardsV6(@RequestBody GameParameterV6 gameParameter) {
+        log.info("Starting Baccarat Game V6 ... ...");
 
+        List<GameResult> result = baccaratServiceV6.play(gameParameter);
+        return ResponseEntity.ok(result);
+    }
 }
