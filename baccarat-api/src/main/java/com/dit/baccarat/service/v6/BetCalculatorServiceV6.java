@@ -102,24 +102,30 @@ public class BetCalculatorServiceV6 extends BaseBetCalculatorService<GameParamet
      * stop betting, and restore betting on the next bet of the 1st WIN after the consecutive LOSTs
      */
     private void setByPassFlag(List<SingleBetResult> betResults, GameParameterV6 gameParameter, ResultEnum betOn) {
-        int lostStreak = 0;
+        int consecutiveLosses = 0;
+        boolean bypassing = false;
 
         for (int i = 0; i < betResults.size(); i++) {
-            SingleResultSummary result = betResults.get(i).getSummaryByBetOn(betOn);
+            SingleResultSummary current = betResults.get(i).getSummaryByBetOn(betOn);
 
-            if (!result.isWon()) {
-                lostStreak++;
-                if (lostStreak > gameParameter.getMaxConsecutiveLostBets()) {
-                    result.setBypass(true);
+            if (bypassing) {
+                current.setBypass(true);
+                if (current.isWon()) {
+                    bypassing = false;
                 }
             } else {
-                if (lostStreak > gameParameter.getMaxConsecutiveLostBets()) {
-                    result.setBypass(true);
-                    if (i + 1 < betResults.size()) {
-                        betResults.get(i + 1).getSummaryByBetOn(betOn).setBypass(false);
+                if (!current.isWon()) {
+                    consecutiveLosses++;
+                    if (consecutiveLosses == gameParameter.getMaxConsecutiveLostBets()) {
+                        if (i + 1 < betResults.size()) {
+                            betResults.get(i + 1).getSummaryByBetOn(betOn).setBypass(true);
+                            bypassing = true;
+                            consecutiveLosses = 0; // reset for the next series of losses
+                        }
                     }
+                } else {
+                    consecutiveLosses = 0;
                 }
-                lostStreak = 0;
             }
         }
     }
@@ -140,7 +146,7 @@ public class BetCalculatorServiceV6 extends BaseBetCalculatorService<GameParamet
         }
 
         return nextAmount;
-//        return nextAmount < 1000 ? nextAmount : 1000;
+//        return nextAmount < 120 ? nextAmount : 120;
     }
 
     /**

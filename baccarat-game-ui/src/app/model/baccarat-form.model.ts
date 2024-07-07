@@ -39,7 +39,7 @@ export class BaccaratForm {
   }
 
   resetDefaults() {
-    this.algorithm = 'algorithm4';
+    this.algorithm = 'algorithm6';
     this.restartPerShoe = 'false';
     this.numberOfShoes = 10;
     this.winsToIncrease = 3;

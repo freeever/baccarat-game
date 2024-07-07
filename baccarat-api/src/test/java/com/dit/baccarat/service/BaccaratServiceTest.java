@@ -69,7 +69,7 @@ public class BaccaratServiceTest {
 
         testPlay_byBeTon(ResultEnum.PLAYER);
 
-        testPlay_byBeTon(ResultEnum.BANKER);
+//        testPlay_byBeTon(ResultEnum.BANKER);
     }
 
     private void testPlay_byBeTon(ResultEnum betOn) {
@@ -119,8 +119,11 @@ public class BaccaratServiceTest {
             List<GameResult> gameResults = getBaccaratService().play(getGameParameter());
             for (GameResult gameResult : gameResults) {
                 double balance = betOn.equals(ResultEnum.PLAYER) ? gameResult.getPlayerBalance() : gameResult.getBankerBalance();
-                if (balance < -500) {
-                    log.info("Lost amount ======== {}", balance);
+                if (balance < -10000) {
+                    log.info("Lost amount ======== ((((((((({})))))))))))", balance);
+                }
+                if (balance > 1000) {
+                    log.info("Won amount ======== *************{}*************", balance);
                 }
                 monthlyBalance += balance;
             }
@@ -157,12 +160,12 @@ public class BaccaratServiceTest {
                     .build();
         } else if (this.testVersion.equals("V6")) {
             return GameParameterV6.builder()
-                    .restartPerShoe(true)
+                    .restartPerShoe(false)
                     .numberOfShoes(SHOES_PER_DAY)
-                    .initBetAmount(10)
+                    .initBetAmount(5)
                     .incrementalAmount(1)
                     .lastShoeOffset(2)
-                    .maxConsecutiveLostBets(5)
+                    .maxConsecutiveLostBets(1)
                     .build();
         }
 
