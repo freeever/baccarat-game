@@ -1,5 +1,6 @@
 package com.dit.baccarat.service.v4;
 
+import com.dit.baccarat.comm.Constants;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.v4.GameParameterV4;
@@ -53,6 +54,7 @@ public class BetCalculatorServiceV4Test extends BaseBetCalculatorTest {
 
     private GameParameterV4 getGameParameter() {
         return GameParameterV4.builder()
+                .algorithm(Constants.ALGORITHM_4)
                 .restartPerShoe(false)
                 .numberOfShoes(SHOES_PER_DAY)
                 .loosesToStopIncrease(3)

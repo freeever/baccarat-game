@@ -10,7 +10,7 @@
       <mat-expansion-panel-header>
         <mat-panel-title> Game Controls </mat-panel-title>
       </mat-expansion-panel-header>
-      <mat-form-field appearance="fill" class="form-field">
+      <mat-form-field appearance="fill" class="form-field mt-2">
         <mat-label>Select Algorithm</mat-label>
         <mat-select formControlName="algorithm" class="mr-2">
           <mat-option *ngFor="let algorithm of algorithms" [value]="algorithm.value">
@@ -113,6 +113,11 @@
         <mat-form-field appearance="fill">
           <mat-label>Maximum Number of Consecutive Lost Bets</mat-label>
           <input matInput formControlName="maxConsecutiveLostBets" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Number of Lost Bets to Cancel</mat-label>
+          <input matInput formControlName="lostBetsToCancel" type="number" />
         </mat-form-field>
 
       </div>

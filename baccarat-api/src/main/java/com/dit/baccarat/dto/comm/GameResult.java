@@ -15,6 +15,8 @@ public class GameResult {
 //    @JsonIgnore
     List<SingleBetResult> betResults = new ArrayList<>();
 
+    GameParameter gameParameter;
+
     public int getTotalNumOfBets() {
         return betResults.size();
     }

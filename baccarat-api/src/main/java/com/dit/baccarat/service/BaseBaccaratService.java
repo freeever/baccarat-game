@@ -25,7 +25,7 @@ public abstract class BaseBaccaratService<T extends GameParameter> {
     public List<GameResult> play(T gameParameter) {
         preProcessParameter(gameParameter);
         GameResult gameResult = new GameResult();
-
+        gameResult.setGameParameter(gameParameter);
 
         if ( gameParameter.getRestartPerShoe() != null && gameParameter.getRestartPerShoe().booleanValue()) {   // Restart on each shoe
             for (int i = 0; i < gameParameter.getNumberOfShoes(); i++) {

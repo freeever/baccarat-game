@@ -143,4 +143,23 @@ public interface V6TestingData {
             10.0, 11.0, 21.0,
             31.0
     ));
+
+    /** Test data for one Won cancels 3 LOST */
+    List<ResultEnum> TEST_MANUAL_2 = new ArrayList<>(Arrays.asList(
+            ResultEnum.BANKER, ResultEnum.BANKER, ResultEnum.BANKER, ResultEnum.BANKER,
+            ResultEnum.PLAYER,
+            ResultEnum.BANKER, ResultEnum.BANKER, ResultEnum.BANKER,
+            ResultEnum.PLAYER, ResultEnum.PLAYER,
+            ResultEnum.BANKER,
+            ResultEnum.PLAYER, ResultEnum.PLAYER, ResultEnum.PLAYER
+    ));
+
+    List<Double> TEST_MANUAL_2_VALUES = new ArrayList(Arrays.asList(
+            5.0, 6.0, 11.0, 22.0,
+            0.0,
+            38.0, 65.0, 108.0,
+            178.0, 66.0,
+            12.0,
+            23.0, 5.0, 5.0
+    ));
 }

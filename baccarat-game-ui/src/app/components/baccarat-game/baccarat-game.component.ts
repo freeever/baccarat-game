@@ -1,6 +1,4 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { tap } from 'rxjs';
 import { BaccaratService } from '../../services/baccarat.service';
 
 @Component({

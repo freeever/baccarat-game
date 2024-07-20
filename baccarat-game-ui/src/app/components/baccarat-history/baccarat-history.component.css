@@ -1,0 +1,10 @@
+.form-field {
+  margin-right: 16px; /* Spacing between form fields */
+}
+
+.inline-fields {
+  display: flex;
+  flex-wrap: nowrap; /* Prevent wrapping to ensure fields stay in one line */
+  align-items: center; /* Align items vertically in the center */
+  gap: 16px; /* Space between the fields */
+}

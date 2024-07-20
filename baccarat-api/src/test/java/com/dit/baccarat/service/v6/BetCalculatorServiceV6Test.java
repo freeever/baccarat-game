@@ -1,5 +1,6 @@
 package com.dit.baccarat.service.v6;
 
+import com.dit.baccarat.comm.Constants;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.dto.comm.SingleBetResult;
 import com.dit.baccarat.dto.comm.v6.GameParameterV6;
@@ -17,7 +18,9 @@ import java.util.List;
 import static com.dit.baccarat.service.TestConstants.SHOES_PER_DAY;
 import static com.dit.baccarat.service.v6.V6TestingData.TEST_MANUAL_1;
 import static com.dit.baccarat.service.v6.V6TestingData.TEST_MANUAL_1_VALUES;
+import static com.dit.baccarat.service.v6.V6TestingData.TEST_MANUAL_2;
 import static com.dit.baccarat.service.v6.V6TestingData.TEST_MANUAL_2_MAX_3_LOSTS_VALUES;
+import static com.dit.baccarat.service.v6.V6TestingData.TEST_MANUAL_2_VALUES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Slf4j
@@ -42,6 +45,11 @@ public class BetCalculatorServiceV6Test extends BaseBetCalculatorTest {
         testResultsUponAmount(TEST_MANUAL_1, TEST_MANUAL_2_MAX_3_LOSTS_VALUES, ResultEnum.PLAYER, 3);
     }
 
+    @Test
+    public void testManual2_Losts() {
+        testResultsUponAmount(TEST_MANUAL_2, TEST_MANUAL_2_VALUES, ResultEnum.PLAYER, 4);
+    }
+
     private void testResultsUponAmount(List<ResultEnum> results, List<Double> expectedAmounts, ResultEnum betOn,
                                        int maxConsecutiveLostBets) {
         List<SingleBetResult> betResults = ServiceTestUtil.initializeBetResults(results);
@@ -58,12 +66,14 @@ public class BetCalculatorServiceV6Test extends BaseBetCalculatorTest {
 
     private GameParameterV6 getGameParameter(int maxConsecutiveLostBets) {
         return GameParameterV6.builder()
+                .algorithm(Constants.ALGORITHM_6)
                 .restartPerShoe(false)
                 .numberOfShoes(SHOES_PER_DAY)
-                .initBetAmount(10)
+                .initBetAmount(5)
                 .incrementalAmount(1)
                 .lastShoeOffset(2)
                 .maxConsecutiveLostBets(maxConsecutiveLostBets)
+                .lostBetsToCancel(3)
                 .build();
     }
 

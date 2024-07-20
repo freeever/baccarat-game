@@ -12,6 +12,7 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @SuperBuilder
 public class GameParameter {
+    private String algorithm;
     private Boolean restartPerShoe;
     private int numberOfShoes;
 }

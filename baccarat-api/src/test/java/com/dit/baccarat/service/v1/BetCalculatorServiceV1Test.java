@@ -1,5 +1,6 @@
 package com.dit.baccarat.service.v1;
 
+import com.dit.baccarat.comm.Constants;
 import com.dit.baccarat.comm.ResultEnum;
 import com.dit.baccarat.dto.comm.GameParameter;
 import com.dit.baccarat.dto.comm.GameResult;
@@ -131,6 +132,7 @@ public class BetCalculatorServiceV1Test extends BaseBetCalculatorTest {
 
     private GameParameter getGameParameter() {
         return GameParameter.builder()
+                .algorithm(Constants.ALGORITHM_1)
                 .numberOfShoes(SHOES_PER_DAY)
                 .build();
     }

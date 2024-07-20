@@ -1,0 +1,59 @@
+<form [formGroup]="f">
+  <mat-accordion>
+    <mat-expansion-panel class="mb-2">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Baccarat Game History</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <mat-form-field appearance="fill" class="form-field mt-2">
+        <mat-label>Select Algorithm</mat-label>
+        <mat-select formControlName="algorithm" class="mr-2">
+          <mat-option *ngFor="let algorithm of algorithms" [value]="algorithm.value">
+            {{ algorithm.viewValue }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="inline-fields">
+
+        <mat-form-field appearance="fill">
+          <mat-label>Max Player Balance</mat-label>
+          <input matInput formControlName="maxPlayerBalance" type="number" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+          <mat-label>Min Player Balance</mat-label>
+          <input matInput formControlName="minPlayerBalance" type="number" />
+        </mat-form-field>
+
+      </div>
+    </mat-expansion-panel>
+  </mat-accordion>
+
+  <div class="col-md-12">
+    <button class="btn btn-primary" (click)="search()">Search</button>
+    <button class="btn btn-primary ms-2" (click)="findMaxLost()">Find Max Lost</button>
+    <button class="btn btn-secondary ms-2" (click)="clearHistory()">Remove All History</button>
+  </div>
+
+</form>
+
+<div *ngIf="gameResult" class="container mt-2">
+  <app-bet-summary [results]="results" [gameResult]="gameResult"></app-bet-summary>
+
+  <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="mt-4">
+
+    <mat-tab label="Cards">
+      <app-card-details [results]="results" [gameResult]="gameResult"></app-card-details>
+    </mat-tab>
+
+    <mat-tab label="Player Results">
+      <app-bet-result [results]="results" [betOn]="'PLAYER'"></app-bet-result>
+    </mat-tab>
+
+    <mat-tab label="Banker Results">
+      <app-bet-result [results]="results" [betOn]="'BANKER'"></app-bet-result>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

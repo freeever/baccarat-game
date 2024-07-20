@@ -30,4 +30,7 @@ public class GameParameterV6 extends GameParameter {
 
     /** The max number of consecutive lost bets */
     private int maxConsecutiveLostBets;
+
+    /** The number of lost bets to cancel */
+    private int lostBetsToCancel;
 }

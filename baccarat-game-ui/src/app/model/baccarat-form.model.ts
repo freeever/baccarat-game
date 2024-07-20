@@ -28,6 +28,7 @@ export class BaccaratForm {
   incrementalAmount!: number;
   lastShoeOffset!: number;
   maxConsecutiveLostBets!: number;
+  lostBetsToCancel!: number;
   /** v6 end */
 
 
@@ -58,6 +59,7 @@ export class BaccaratForm {
     this.incrementalAmount = 1;
     this.lastShoeOffset = 2;
     this.maxConsecutiveLostBets = 5;
+    this.lostBetsToCancel = 3;
   }
 
   toForm() {
@@ -82,6 +84,7 @@ export class BaccaratForm {
       incrementalAmount: new FormControl(this.incrementalAmount),
       lastShoeOffset: new FormControl(this.lastShoeOffset),
       maxConsecutiveLostBets: new FormControl(this.maxConsecutiveLostBets),
+      lostBetsToCancel: new FormControl(this.lostBetsToCancel),
     });
 
     this.setupValidators(form);
@@ -111,7 +114,8 @@ export class BaccaratForm {
       initBetAmount: v.initBetAmount,
       incrementalAmount: v.incrementalAmount,
       lastShoeOffset: v.lastShoeOffset,
-      maxConsecutiveLostBets: v.maxConsecutiveLostBets
+      maxConsecutiveLostBets: v.maxConsecutiveLostBets,
+      lostBetsToCancel: v.lostBetsToCancel
     });
   }
 
@@ -161,7 +165,7 @@ export class BaccaratForm {
     form.get('betAmountToBreak')!.updateValueAndValidity();
     form.get('amountWhenNotEnoughLooseToCancel')!.updateValueAndValidity();
     form.get('profitToStopCurrentShoe')!.updateValueAndValidity();
-    form.get('looseToStopCurrentShoe')!.setValidators(validators);
+    form.get('looseToStopCurrentShoe')!.updateValueAndValidity();
   }
 
   private setValidatorsForV6(form: FormGroup<any>, validators: ValidatorFn | ValidatorFn[] | null) {
@@ -169,10 +173,12 @@ export class BaccaratForm {
     form.get('incrementalAmount')!.setValidators(validators);
     form.get('lastShoeOffset')!.setValidators(validators);
     form.get('maxConsecutiveLostBets')!.setValidators(validators);
+    form.get('lostBetsToCancel')!.setValidators(validators);
 
     form.get('initBetAmount')!.updateValueAndValidity();
     form.get('incrementalAmount')!.updateValueAndValidity();
     form.get('lastShoeOffset')!.updateValueAndValidity();
-    form.get('maxConsecutiveLostBets')!.setValidators(validators);
+    form.get('maxConsecutiveLostBets')!.updateValueAndValidity();
+    form.get('lostBetsToCancel')!.updateValueAndValidity();
   }
 }

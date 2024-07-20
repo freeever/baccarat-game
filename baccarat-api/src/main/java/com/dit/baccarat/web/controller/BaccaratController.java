@@ -5,6 +5,7 @@ import com.dit.baccarat.dto.comm.v3.GameParameterV3;
 import com.dit.baccarat.dto.comm.GameResult;
 import com.dit.baccarat.dto.comm.v4.GameParameterV4;
 import com.dit.baccarat.dto.comm.v6.GameParameterV6;
+import com.dit.baccarat.service.GameResultService;
 import com.dit.baccarat.service.v5.BaccaratServiceV5;
 import com.dit.baccarat.service.v1.BaccaratServiceV1;
 import com.dit.baccarat.service.v2.BaccaratServiceV2;
@@ -15,11 +16,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
@@ -35,6 +39,8 @@ public class BaccaratController {
     private final BaccaratServiceV4 baccaratServiceV4;
     private final BaccaratServiceV5 baccaratServiceV5;
     private final BaccaratServiceV6 baccaratServiceV6;
+
+    private final GameResultService gameResultService;
 
     @PostMapping("/v1/baccarat/play")
     public ResponseEntity<List<GameResult>> dealCardsV1(@RequestBody GameParameter gameParameter) {
@@ -82,5 +88,12 @@ public class BaccaratController {
 
         List<GameResult> result = baccaratServiceV6.play(gameParameter);
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/max-playerbalance-lost/{algorithm}")
+    public ResponseEntity<List<GameResult>> findMaxPlayerBalanceLost(@PathVariable("algorithm") String algorithm) {
+        log.info("Find game result with the max player balance lost ... ...");
+        GameResult gameResult = gameResultService.findMaxPlayerBalanceLost(algorithm);
+        return ResponseEntity.ok(Arrays.asList(gameResult));
     }
 }

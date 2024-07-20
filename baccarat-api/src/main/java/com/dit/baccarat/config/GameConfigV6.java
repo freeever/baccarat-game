@@ -39,5 +39,8 @@ public class GameConfigV6 extends GameConfig {
 
         /** The default max number of consecutive lost bets */
         private int defaultMaxConsecutiveLostBets;
+
+        /** The default number of lost bets to cancel */
+        private int defaultLostBetsToCancel;
     }
 }

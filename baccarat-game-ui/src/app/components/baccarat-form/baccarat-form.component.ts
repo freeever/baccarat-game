@@ -5,6 +5,7 @@ import { tap } from 'rxjs';
 import { BaccaratForm } from 'src/app/model/baccarat-form.model';
 import { BaccaratService } from 'src/app/services/baccarat.service';
 import { FormService } from 'src/app/services/form.service';
+import { ALGORITHMS } from 'src/app/shared/constants';
 
 @Component({
   selector: 'app-baccarat-form',
@@ -17,7 +18,6 @@ export class BaccaratFormComponent implements OnInit {
 
   @Output() dataEmitter: EventEmitter<any> = new EventEmitter();
 
-  algorithms?: any[];
   numberOfShoes?: number[]
 
   baccaratForm?: FormGroup;
@@ -29,19 +29,8 @@ export class BaccaratFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.initAlgorithms();
     this.initNumberOfShoes();
     this.bindForm();
-  }
-
-  initAlgorithms(): void {
-    this.algorithms = [
-      { viewValue: 'Algorithm 1', value:'algorithm1'},
-      { viewValue: 'Algorithm 2', value:'algorithm2'},
-      { viewValue: 'Algorithm 3', value:'algorithm3'},
-      { viewValue: 'Algorithm 4', value:'algorithm4'},
-      { viewValue: 'Algorithm 6', value:'algorithm6'}
-    ];
   }
 
   initNumberOfShoes(): void {
@@ -78,4 +67,7 @@ export class BaccaratFormComponent implements OnInit {
     return this.f?.get('algorithm');
   }
 
+  get algorithms() {
+    return ALGORITHMS;
+  }
 }

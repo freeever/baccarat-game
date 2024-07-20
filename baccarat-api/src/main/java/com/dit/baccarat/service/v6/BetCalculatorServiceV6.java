@@ -90,7 +90,7 @@ public class BetCalculatorServiceV6 extends BaseBetCalculatorService<GameParamet
             nextResult.setBalanceOfCurrentRound(currResult.getBalanceOfCurrentRound() + calcBalance);
 
             // Cancel LOST bets when it's applicable
-            cancelLostBets(nextResult, uncancelledLostBets);
+            cancelLostBets(nextResult, uncancelledLostBets, gameParameter);
 
             toStop = betResults.get(i + 1).getShoeNo() > gameParameter.getNumberOfShoes() - gameParameter.getLastShoeOffset()
                     && nextAmount == gameParameter.getInitBetAmount();
@@ -131,36 +131,40 @@ public class BetCalculatorServiceV6 extends BaseBetCalculatorService<GameParamet
     }
 
     /**
-     * Calculate the bet amount for the next bet
+     * Calculate the bet amount for the next bet:
      * @return the bet amount for the next bet
      */
     private double getNextAmount(List<SingleResultSummary> uncancelledLostBets, GameParameterV6 gameParameter) {
-        double nextAmount = 0.0;
-        if (CollectionUtils.isEmpty(uncancelledLostBets)) {
-            nextAmount =  gameParameter.getInitBetAmount();
-        } else if (uncancelledLostBets.size() == 1) {
-            nextAmount = uncancelledLostBets.get(0).getAmount() + gameParameter.getIncrementalAmount();
-        } else {
-            nextAmount = uncancelledLostBets.get(0).getAmount()
-                    + uncancelledLostBets.get(uncancelledLostBets.size() - 1).getAmount();
+        if (gameParameter.getLostBetsToCancel() == 2) {
+            return getNextAmountByCanceling2LostBets(uncancelledLostBets, gameParameter);
+        } else if (gameParameter.getLostBetsToCancel() == 3) {
+            return getNextAmountByCanceling3LostBets(uncancelledLostBets, gameParameter);
         }
 
-        return nextAmount;
-//        return nextAmount < 120 ? nextAmount : 120;
+        return 0.0;
     }
 
     /**
      * When the next bet is WON, cancel the previous UN_CANCELLED Lost Bet(s) (If exists)
-     * @param nextBetSumm
-     * @param uncancelledLostBets
      */
-    private static void cancelLostBets(SingleResultSummary nextBetSumm, List<SingleResultSummary> uncancelledLostBets) {
+    private static void cancelLostBets(SingleResultSummary nextBetSumm, List<SingleResultSummary> uncancelledLostBets,
+                                       GameParameterV6 gameParameter) {
         if (nextBetSumm.isWon() && !CollectionUtils.isEmpty(uncancelledLostBets)) {
-            if (uncancelledLostBets.size() == 1) {
-                uncancelledLostBets.get(0).setCancelled(true);
-            } else {
-                uncancelledLostBets.get(0).setCancelled(true);
-                uncancelledLostBets.get(uncancelledLostBets.size() - 1).setCancelled(true);
+            if (gameParameter.getLostBetsToCancel() == 2) {
+                if (uncancelledLostBets.size() == 1) {
+                    uncancelledLostBets.get(0).setCancelled(true);
+                }  else {
+                    uncancelledLostBets.get(0).setCancelled(true);
+                    uncancelledLostBets.get(uncancelledLostBets.size() - 1).setCancelled(true);
+                }
+            } else if (gameParameter.getLostBetsToCancel() == 3) {
+                if (uncancelledLostBets.size() <= 3) {
+                    uncancelledLostBets.forEach(bet -> bet.setCancelled(true));
+                } else {
+                    uncancelledLostBets.get(0).setCancelled(true);
+                    uncancelledLostBets.get(uncancelledLostBets.size() - 1).setCancelled(true);
+                    uncancelledLostBets.get(uncancelledLostBets.size() - 2).setCancelled(true);
+                }
             }
         }
     }
@@ -177,7 +181,7 @@ public class BetCalculatorServiceV6 extends BaseBetCalculatorService<GameParamet
         for (int i = currIndex; i >= 0; i--) {
             SingleResultSummary resultSummary = betResults.get(i).getSummaryByBetOn(betOn);
             if (!resultSummary.isWon() && !resultSummary.isCancelled() && resultSummary.getAmount() > 0) {
-                uncancelledLostBets.add(resultSummary);
+                uncancelledLostBets.add(0, resultSummary);
             }
         }
 
@@ -196,5 +200,47 @@ public class BetCalculatorServiceV6 extends BaseBetCalculatorService<GameParamet
         firstResult.setBalanceOfCurrentRound(firstResult.getCurrentBalance());
 
         return firstResult;
+    }
+
+    /**
+     * Calculate the bet amount for the next bet WHEN gameParameter.getLostBetsToCancel() == 3:
+     *  - If there is not uncancelled LOST bet, return the configured/passed initBetAmount
+     *  - If there is ONE uncancelled LOST bet, return its bet amount + configured/passed incrementalAmount
+     *  - If there is TWO uncancelled LOST bets, return sum of their bet amounts
+     *  - If there is THREE or MORE uncancelled LOST bets, return sum of the first and the last 2 bets
+     * @return the bet amount for the next bet
+     */
+    private double getNextAmountByCanceling3LostBets(List<SingleResultSummary> uncancelledLostBets,
+                                                     GameParameterV6 gameParameter) {
+        if (CollectionUtils.isEmpty(uncancelledLostBets)) {
+            return gameParameter.getInitBetAmount();
+        } else if (uncancelledLostBets.size() == 1) {
+            return uncancelledLostBets.get(0).getAmount() + gameParameter.getIncrementalAmount();
+        } else if (uncancelledLostBets.size() == 2) {
+            return uncancelledLostBets.get(0).getAmount() + uncancelledLostBets.get(1).getAmount();
+        } else {
+            return uncancelledLostBets.get(0).getAmount()
+                    + uncancelledLostBets.get(uncancelledLostBets.size() - 1).getAmount()
+                    + uncancelledLostBets.get(uncancelledLostBets.size() - 2).getAmount();
+        }
+    }
+
+    /**
+     * Calculate the bet amount for the next bet WHEN gameParameter.getLostBetsToCancel() == 2:
+     *  - If there is not uncancelled LOST bet, return the configured/passed initBetAmount
+     *  - If there is ONE uncancelled LOST bet, return its bet amount + configured/passed incrementalAmount
+     *  - If there is TWO or MORE uncancelled LOST bets, return sum of the first and the last bets
+     * @return the bet amount for the next bet
+     */
+    private double getNextAmountByCanceling2LostBets(List<SingleResultSummary> uncancelledLostBets,
+                                                     GameParameterV6 gameParameter) {
+        if (CollectionUtils.isEmpty(uncancelledLostBets)) {
+            return gameParameter.getInitBetAmount();
+        } else if (uncancelledLostBets.size() == 1) {
+            return uncancelledLostBets.get(0).getAmount() + gameParameter.getIncrementalAmount();
+        } else {
+            return uncancelledLostBets.get(0).getAmount()
+                    + uncancelledLostBets.get(uncancelledLostBets.size() - 1).getAmount();
+        }
     }
 }

@@ -7,8 +7,19 @@ html, body {
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f8f9fa;
 }
 
 mat-expansion-panel-header {
   background-color: #f2f2f2;
+}
+
+.jumbotron {
+  background-color: #e9ecef;
+  padding: 2rem 1rem;
+}
+
+.card img {
+  height: 200px;
+  object-fit: cover;
 }
