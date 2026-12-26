@@ -109,7 +109,8 @@
             </thead>
             <tbody>
               @for (round of rounds(); track round.id) {
-                <tr>
+                <tr [class.player-win-row]="round.winner === 'Player'"
+                  [class.banker-win-row]="round.winner === 'Banker'">
                   <td class="round-number">
                     <span class="fw-semibold">{{ round.index }}</span>
                     <small class="d-block text-body-secondary">Shoe {{ round.shoe }}</small>

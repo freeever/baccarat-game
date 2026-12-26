@@ -130,6 +130,14 @@
   --bs-table-color: #203f33;
 }
 
+.game-table .player-win-row {
+  --bs-table-bg: #edf8f0;
+}
+
+.game-table .banker-win-row {
+  --bs-table-bg: #fceef2;
+}
+
 .game-table thead th, .game-table .round-number {
   white-space: nowrap;
 }
