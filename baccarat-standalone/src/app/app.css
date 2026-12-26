@@ -1,0 +1,290 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-width {
+  max-width: 1120px;
+}
+
+.site-header {
+  padding: 1.2rem 0;
+  color: #fff;
+  background: #143830;
+  border-bottom: 3px solid #bfa477;
+}
+
+.site-header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  letter-spacing: -.015em;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid #bfa477;
+  border-radius: .55rem;
+  color: #f0d4a6;
+  font-size: 1.45rem;
+}
+
+.app-panel {
+  background-color: #fff;
+  border-radius: .9rem;
+  box-shadow: 0 4px 18px #1f382808;
+}
+
+.form-label {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.side-picker .btn {
+  --bs-btn-color: #245647;
+  --bs-btn-border-color: #b1c4b9;
+  --bs-btn-hover-bg: #186447;
+  --bs-btn-hover-border-color: #186447;
+  --bs-btn-active-color: #123f30;
+  --bs-btn-active-bg: #e2f0e7;
+  --bs-btn-active-border-color: #78a48e;
+}
+
+.mapping-controls select {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.action-bar {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.result-tabs {
+  --bs-nav-link-color: #52615a;
+  --bs-nav-link-hover-color: #186447;
+  --bs-nav-tabs-link-active-color: #186447;
+  --bs-nav-tabs-link-active-bg: #fff;
+  padding-top: .35rem;
+}
+
+.result-tabs .nav-link {
+  padding-inline: clamp(.5rem, 2vw, 1rem);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.result-tabs .nav-link.active {
+  box-shadow: inset 0 2px #186447;
+}
+
+.results-heading {
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.table-responsive {
+  position: relative;
+}
+
+.empty-table {
+  padding: 3.5rem 1rem 4rem;
+}
+
+.empty-cards {
+  display: inline-flex;
+  margin-bottom: 1.15rem;
+  padding: .35rem;
+}
+
+.empty-cards span {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 3rem;
+  border-radius: .4rem;
+  border: 1px solid #acc4b7;
+  background: #edf4ee;
+  color: #245647;
+  font-size: 1.35rem;
+  transform: rotate(-13deg) translateX(.15rem);
+}
+
+.empty-cards span + span {
+  color: #9b3a45;
+  background: #fff;
+  transform: rotate(13deg) translateX(-.15rem);
+}
+
+.game-table {
+  --bs-table-bg: #fff;
+  --bs-table-border-color: #e1e8e3;
+}
+
+.game-table.cards-visible {
+  min-width: 640px;
+}
+
+.game-table thead {
+  --bs-table-bg: #e9f0eb;
+  --bs-table-color: #203f33;
+}
+
+.game-table thead th, .game-table .round-number {
+  white-space: nowrap;
+}
+
+.game-table thead tr:first-child > :last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.game-table > :not(caption) > * > * {
+  padding-inline: .8rem;
+}
+
+.game-table tbody tr:last-child td {
+  border-bottom-width: 0;
+}
+
+.net-amount {
+  padding-top: 0;
+  color: #186447;
+  font-size: 1.15rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.hand {
+  display: flex;
+  align-items: center;
+  gap: .23rem;
+}
+
+.playing-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 1.9rem;
+  height: 2.6rem;
+  border: 1px solid #ced8d2;
+  border-radius: .3rem;
+  font-weight: 650;
+  line-height: 1;
+  background: #fff;
+  box-shadow: 0 1px 2px #212a2420;
+}
+
+.playing-card.red-suit {
+  color: #a02f43;
+}
+
+.hand-score {
+  min-width: 1.45rem;
+  margin-left: .15rem;
+  border-radius: .25rem;
+  background: #eff3f0;
+  color: #47564d;
+  font-size: .8rem;
+  text-align: center;
+}
+
+.winner {
+  display: inline-block;
+  padding: .22rem .55rem;
+  border-radius: 999px;
+  background: #edf0ed;
+  color: #45524a;
+  font-size: .825rem;
+  font-weight: 600;
+}
+
+.player-win {
+  background: #def0e8;
+  color: #18563d;
+}
+
+.banker-win {
+  background: #f7e5e9;
+  color: #84293d;
+}
+
+.wager-select {
+  width: min(100%, 12rem);
+}
+
+.result-board {
+  position: relative;
+  overflow-x: auto;
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: repeat(var(--result-columns), minmax(0, 1fr));
+  min-width: 64rem;
+}
+
+.result-row + .result-row {
+  margin-top: .75rem;
+  padding-top: .5rem;
+  border-top: .65rem solid #e1e8e3;
+}
+
+.result-column {
+  border: 1px solid var(--bs-border-color);
+  text-align: center;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-column + .result-column {
+  border-left: 0;
+}
+
+.result-outcome {
+  padding: .45rem .125rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  background: #f7e5e9;
+  color: #84293d;
+  font-weight: 650;
+}
+
+.result-outcome.result-win {
+  background: #def0e8;
+  color: #18563d;
+}
+
+.result-amount {
+  padding: .35rem .125rem;
+  overflow-wrap: anywhere;
+}
+
+.mapping-dialog {
+  width: min(35rem, calc(100% - 1.5rem));
+  max-height: min(90vh, 50rem);
+  padding: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .85rem;
+  background: #fff;
+  color: var(--bs-body-color);
+  box-shadow: 0 20px 70px #102d3066;
+  --bs-modal-padding: 1.25rem;
+  --bs-modal-header-padding: 1rem 1.25rem;
+  --bs-modal-header-border-width: 1px;
+  --bs-modal-header-border-color: var(--bs-border-color);
+  --bs-modal-footer-border-width: 1px;
+  --bs-modal-footer-border-color: var(--bs-border-color);
+  --bs-modal-footer-gap: .5rem;
+}
+
+.mapping-dialog::backdrop {
+  background: #10272180;
+}
+
+.mapping-table {
+  --bs-table-bg: #fff;
+}
+
+.mapping-table input {
+  min-width: 4rem;
+}

@@ -1,0 +1,280 @@
+<header class="site-header">
+  <div class="container app-width d-flex align-items-center gap-3">
+    <span class="brand-mark" aria-hidden="true">♠</span>
+    <h1 class="mb-0">Baccarat Table</h1>
+  </div>
+</header>
+
+<main class="container app-width py-4 py-md-5">
+  <section class="card app-panel mb-4" aria-labelledby="setup-title">
+    <div class="card-body p-3 p-md-4">
+      <h2 id="setup-title" class="h5 mb-4">Table setup</h2>
+      <div class="row g-3 align-items-end">
+        <div class="col-6 col-md-2">
+          <label for="shoe-count" class="form-label">Number of Shoes</label>
+          <select #shoeCount id="shoe-count" class="form-select"
+            (change)="shoes.set(+shoeCount.value)">
+            @for (count of shoeCounts; track count) {
+              <option [value]="count" [selected]="count === shoes()">{{ count }}</option>
+            }
+          </select>
+        </div>
+        <fieldset class="col-6 col-md-auto">
+          <legend class="form-label float-none">Bet on</legend>
+          <div class="side-picker btn-group w-100">
+            @for (option of sides; track option) {
+              <input class="btn-check" type="radio" name="side" [id]="'side-' + option"
+                [checked]="side() === option" (change)="side.set(option)">
+              <label class="btn btn-outline-success" [for]="'side-' + option">{{ option }}</label>
+            }
+          </div>
+        </fieldset>
+        <div class="col-12 col-md">
+          <label for="amount-mapping" class="form-label">Amount mappings</label>
+          <div class="mapping-controls d-flex flex-wrap gap-2">
+            <select #mappingSelect id="amount-mapping" class="form-select"
+              (change)="mappingId.set(mappingSelect.value)">
+              @for (item of mappings(); track item.id) {
+                <option [value]="item.id" [selected]="item.id === mappingId()">{{ item.name }}</option>
+              }
+            </select>
+            <div class="btn-group" role="group" aria-label="Manage amount mappings">
+              <button type="button" class="btn btn-outline-secondary" (click)="openEditor('View', mappingDialog)">View</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="openEditor('Edit', mappingDialog)">Edit</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="openEditor('Add', mappingDialog)">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      @if (notice()) {
+        <p class="alert alert-warning mt-3 mb-0" role="status">{{ notice() }}</p>
+      }
+      <div class="d-flex gap-2 pt-3 mt-3 action-bar">
+        <button type="button" class="btn btn-success px-4" (click)="deal()">Deal Card</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="reset()">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card app-panel results-panel" aria-label="Baccarat results">
+    <div #resultTabList class="nav nav-tabs result-tabs px-2 px-md-3" role="tablist" aria-label="Baccarat results">
+      @for (tab of resultTabs; track tab.id) {
+        <button type="button" class="nav-link" role="tab" [id]="'tab-' + tab.id"
+          [class.active]="activeTab() === tab.id" [attr.aria-selected]="activeTab() === tab.id"
+          [attr.aria-controls]="'panel-' + tab.id" [tabindex]="activeTab() === tab.id ? 0 : -1"
+          (click)="activeTab.set(tab.id)" (keydown)="navigateTabs($event, $index, resultTabList)">
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <div id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" tabindex="0"
+      [hidden]="activeTab() !== 'cards'">
+      @if (!rounds().length) {
+        <div class="empty-table text-center">
+          <div class="empty-cards" aria-hidden="true"><span>♠</span><span>♥</span></div>
+          <h3 class="h6 mb-1">No cards dealt</h3>
+          <p class="text-body-secondary mb-0">Choose the number of shoes and select Deal Card to start.</p>
+        </div>
+      } @else {
+        <div class="results-heading d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 px-md-4">
+          <span class="text-body-secondary small" aria-live="polite">
+            {{ dealtShoes() }} {{ dealtShoes() === 1 ? 'shoe' : 'shoes' }} ·
+            {{ rounds().length }} hands · {{ completed() }} wagers
+          </span>
+          <div class="form-check mb-0">
+            <input #cardsCheckbox id="show-cards" type="checkbox" class="form-check-input"
+              aria-controls="card-table" [checked]="showCards()"
+              (change)="showCards.set(cardsCheckbox.checked)">
+            <label for="show-cards" class="form-check-label">Show Cards</label>
+          </div>
+        </div>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Dealt hands">
+          <table id="card-table" class="table align-middle mb-0 game-table" [class.cards-visible]="showCards()">
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">#</th>
+                @if (showCards()) {
+                  <th scope="col" rowspan="2">Player Hand</th>
+                  <th scope="col" rowspan="2">Banker Hand</th>
+                  <th scope="col" rowspan="2">Winner</th>
+                }
+                <th id="amount-heading" scope="col">Amount</th>
+              </tr>
+              <tr>
+                <td class="net-amount" [class.text-danger]="total() < 0" aria-live="polite">
+                  <span class="visually-hidden">Net result </span>{{ money(total()) }}
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              @for (round of rounds(); track round.id) {
+                <tr>
+                  <td class="round-number">
+                    <span class="fw-semibold">{{ round.index }}</span>
+                    <small class="d-block text-body-secondary">Shoe {{ round.shoe }}</small>
+                  </td>
+                  @if (showCards()) {
+                    <td>
+                      <div class="hand">
+                        @for (card of round.player; track $index) {
+                          <span class="playing-card" [class.red-suit]="card.suit === '♥' || card.suit === '♦'">
+                            <span>{{ card.rank }}</span><span>{{ card.suit }}</span>
+                          </span>
+                        }
+                        <span class="hand-score" [attr.aria-label]="'Score ' + round.playerScore">{{ round.playerScore }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="hand">
+                        @for (card of round.banker; track $index) {
+                          <span class="playing-card" [class.red-suit]="card.suit === '♥' || card.suit === '♦'">
+                            <span>{{ card.rank }}</span><span>{{ card.suit }}</span>
+                          </span>
+                        }
+                        <span class="hand-score" [attr.aria-label]="'Score ' + round.bankerScore">{{ round.bankerScore }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="winner" [class.player-win]="round.winner === 'Player'"
+                        [class.banker-win]="round.winner === 'Banker'">{{ round.winner }}</span>
+                    </td>
+                  }
+                  <td headers="amount-heading">
+                    @let selection = selectedAmount(round.id);
+                    <select #amount class="form-select form-select-sm wager-select"
+                      [attr.aria-label]="'Amount for shoe ' + round.shoe + ', hand ' + round.index"
+                      (change)="selectAmount(round.id, amount.value)">
+                      <option value="" [selected]="selection === ''">Select amount</option>
+                      @if (selection === 'previous') {
+                        <option value="previous" selected>Kept {{ previousAmount(round.id) }}</option>
+                      }
+                      @for (cents of mapping().amounts; track $index) {
+                        <option [value]="$index" [selected]="selection === '' + $index">
+                          {{ $index + 1 }} – {{ money(cents) }}
+                        </option>
+                      }
+                    </select>
+                    @if (showCards() && round.winner === 'Tie') {
+                      <small class="text-body-secondary">Pays $0</small>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    @for (tab of resultTabs; track tab.id) {
+      @if (tab.side) {
+        <div [id]="'panel-' + tab.id" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab.id" tabindex="0"
+          [hidden]="activeTab() !== tab.id">
+          @if (activeTab() === tab.id) {
+            @if (resultRows().length) {
+              <div class="p-3 px-md-4">
+                <p class="text-body-secondary small text-sm-end mb-2">
+                  <strong>1</strong> Win · <strong>0</strong> Loss · <strong>—</strong> No amount selected. Ties are skipped.
+                </p>
+                <div class="result-board" role="region" tabindex="0" [attr.aria-label]="tab.label + ' streaks'">
+                  @for (row of resultRows(); track $index) {
+                    <div class="result-row" [style.--result-columns]="resultColumnsPerRow">
+                      @for (column of row; track $index) {
+                        <div class="result-column">
+                          <div class="result-outcome" [class.result-win]="column.winner === tab.side">
+                            <span class="visually-hidden">{{ column.winner === tab.side ? 'Win' : 'Loss' }} </span>
+                            {{ column.winner === tab.side ? '1' : '0' }}
+                          </div>
+                          @for (id of column.roundIds; track id) {
+                            <div class="result-amount">{{ resultAmount(id) }}</div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="empty-table text-center">
+                <h3 class="h6 mb-1">No win or loss results</h3>
+                <p class="text-body-secondary mb-0">Select Deal Card to generate results.</p>
+              </div>
+            }
+          }
+        </div>
+      }
+    }
+  </section>
+</main>
+
+<dialog #mappingDialog class="mapping-dialog" aria-labelledby="mapping-title">
+  <form (submit)="commitMapping($event, mappingDialog)" novalidate>
+    <div class="modal-header">
+      <h2 id="mapping-title" class="modal-title h5">{{ mode() }} amount mapping</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="mappingDialog.close()"></button>
+    </div>
+    <div class="modal-body">
+      @if (mode() === 'View') {
+        <p class="mb-3"><strong>Name</strong> {{ draftName() }}</p>
+      } @else {
+        <label for="mapping-name" class="form-label">Name</label>
+        <input #nameInput id="mapping-name" class="form-control mb-3" required
+          [value]="draftName()" (input)="draftName.set(nameInput.value)">
+      }
+      <table class="table align-middle mapping-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Amount</th>
+            @if (mode() !== 'View') {
+              <th scope="col">Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of draftRows(); track row.id; let index = $index) {
+            <tr>
+              <th scope="row">{{ index + 1 }}</th>
+              <td>
+                @if (mode() === 'View') {
+                  {{ money(+row.value * 100) }}
+                } @else {
+                  <input #valueInput type="text" inputmode="decimal" class="form-control form-control-sm"
+                    required [attr.aria-label]="'Amount ' + (index + 1)" [value]="row.value"
+                    (input)="updateDraft(row.id, valueInput.value)">
+                }
+              </td>
+              @if (mode() !== 'View') {
+                <td>
+                  <div class="d-flex flex-wrap gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                      [attr.aria-label]="'Insert above row ' + (index + 1)" (click)="insertDraft(index)">Above</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                      [attr.aria-label]="'Insert below row ' + (index + 1)" (click)="insertDraft(index + 1)">Below</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                      [attr.aria-label]="'Delete row ' + (index + 1)" (click)="deleteDraft(row.id)">Delete</button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (mode() !== 'View' && !draftRows().length) {
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" (click)="insertDraft(0)">Add row</button>
+      }
+      @if (editorError()) {
+        <p class="text-danger small mt-3 mb-0" role="alert">{{ editorError() }}</p>
+      }
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="mappingDialog.close()">
+        {{ mode() === 'View' ? 'Close' : 'Cancel' }}
+      </button>
+      @if (mode() !== 'View') {
+        <button type="submit" class="btn btn-success">Save mapping</button>
+      }
+    </div>
+  </form>
+</dialog>

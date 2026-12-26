@@ -1,0 +1,24 @@
+:root {
+  --bs-body-bg: #f4f6f3;
+  --bs-body-color: #202d28;
+  --bs-secondary-color: #52615a;
+  --bs-border-color: #d7dfd9;
+}
+
+.btn-success {
+  --bs-btn-bg: #186447;
+  --bs-btn-border-color: #186447;
+  --bs-btn-hover-bg: #124d38;
+  --bs-btn-hover-border-color: #124d38;
+  --bs-btn-active-bg: #103f2e;
+  --bs-btn-active-border-color: #103f2e;
+}
+
+.form-control, .form-select {
+  background-color: #fff;
+}
+
+.form-select:focus, .form-control:focus {
+  border-color: #44856a;
+  box-shadow: 0 0 0 .25rem #44856a33;
+}
