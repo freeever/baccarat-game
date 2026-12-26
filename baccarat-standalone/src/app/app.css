@@ -83,8 +83,11 @@
   border-bottom: 1px solid var(--bs-border-color);
 }
 
-.table-responsive {
+.card-table-scroll {
   position: relative;
+  max-height: 70vh;
+  overflow: auto;
+  scroll-padding-block-start: 4.25rem;
 }
 
 .empty-table {
@@ -126,6 +129,10 @@
 }
 
 .game-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-shadow: 0 1px var(--bs-table-border-color);
   --bs-table-bg: #e9f0eb;
   --bs-table-color: #203f33;
 }
